@@ -1,0 +1,87 @@
+---
+/**
+ * A desktop monitor on a stand, turned slightly. Shows a recording, full-page screenshots that scroll with the
+ * page (several are switched with ‹ › on the screen), a slideshow, or a placeholder.
+ */
+import type { Project } from '../data/site';
+interface Props { project: Project; index: number; variant: 'site' | 'dashboard' }
+const { project: p, index, variant } = Astro.props;
+const m = p.media ?? {};
+const pages = m.pages?.length ? m.pages : m.shot ? [{ src: m.shot, name: '' }] : [];
+const multi = pages.length > 1;
+const host = p.link && p.link !== '#'
+  ? new URL(p.link).host.replace(/^www\./, '')
+  : `${p.title.toLowerCase().replace(/[^a-z0-9]+/g, '')}.com`;
+---
+<div class="mon">
+  <div class="mon__body">
+    <div class:list={['mon__screen', { vid: !!m.video, slides: !m.video && !pages.length && !!m.shots?.length, multi }]}>
+      {m.video ? (
+        <video muted loop playsinline preload="metadata" poster={m.poster} src={m.video}></video>
+      ) : pages.length ? (
+        /* full-page screenshots: they scroll with the page; ‹ › switch between them (scripts/roomCards.ts) */
+        <>
+          {pages.map((pg, k) => (
+            <img
+              class:list={['page', { on: k === 0 }]}
+              src={pg.src}
+              alt={`${p.title}${pg.name ? `, ${pg.name} page` : ''}: full-page screenshot`}
+              data-name={pg.name}
+              decoding="async"
+              loading={index || k ? 'lazy' : 'eager'}
+            />
+          ))}
+          {multi && (
+            <>
+              <button type="button" class="pg pg--prev" data-pg="-1" aria-label="Previous page of the site">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6" /></svg>
+              </button>
+              <button type="button" class="pg pg--next" data-pg="1" aria-label="Next page of the site">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6" /></svg>
+              </button>
+              <span class="pg__name" aria-live="polite"><b>1/{pages.length}</b>{pages[0].name}</span>
+            </>
+          )}
+        </>
+      ) : m.shots?.length ? (
+        /* screen-sized screenshots, shown one after another (scripts/roomCards.ts) */
+        <>
+          {m.shots.map((src, k) => (
+            <img class:list={['slide', { on: k === 0 }]} src={src} alt={`${p.title}: screenshot ${k + 1} of ${m.shots!.length}`} width="1600" height="834" decoding="async" loading={index || k ? 'lazy' : 'eager'} />
+          ))}
+          <span class="slide__dots">{m.shots.map((_, k) => <i class:list={{ on: k === 0 }}></i>)}</span>
+        </>
+      ) : variant === 'site' ? (
+        /* placeholder: a website skeleton in the door's colour */
+        <div class="mn-ui">
+          <div class="mn-ui__bar"><i></i><i></i><i></i><span>{host}</span></div>
+          <div class="mn-ui__nav"><b>{p.title}</b><span></span><span></span><span></span><em></em></div>
+          <div class="mn-ui__hero">
+            <div><b>{p.sub}</b><span></span><span></span><em></em></div>
+            <div class="mn-ui__img"></div>
+          </div>
+          <div class="mn-ui__grid"><i></i><i></i><i></i></div>
+          <span class="mn-ui__soon">Preview coming soon</span>
+        </div>
+      ) : (
+        /* placeholder: a dashboard skeleton (UI/UX work) */
+        <div class="mn-ui mn-ui--dash">
+          <div class="mn-ui__bar"><i></i><i></i><i></i><span>{host}</span></div>
+          <div class="mn-ui__app">
+            <aside><b>{p.title}</b><span class="on"></span><span></span><span></span><span></span><span></span></aside>
+            <div class="mn-ui__main">
+              <div class="mn-ui__kpis"><i></i><i></i><i></i><i></i></div>
+              <div class="mn-ui__chart">
+                <svg viewBox="0 0 200 60" preserveAspectRatio="none"><path d="M0 48 C20 40 30 44 45 34 S75 18 95 26 125 40 145 22 175 8 200 14 L200 60 L0 60Z" class="area"/><path d="M0 48 C20 40 30 44 45 34 S75 18 95 26 125 40 145 22 175 8 200 14" class="line"/></svg>
+              </div>
+              <div class="mn-ui__rows"><i></i><i></i><i></i></div>
+            </div>
+          </div>
+          <span class="mn-ui__soon">Preview coming soon</span>
+        </div>
+      )}
+    </div>
+  </div>
+  <div class="mon__neck"></div>
+  <div class="mon__foot"></div>
+</div>

@@ -1,0 +1,38 @@
+---
+/** Light/dark switch: a pull cord hanging from the top edge (physics in scripts/cord.ts). */
+---
+<div class="cord" id="cord">
+  <canvas class="cord__cv" aria-hidden="true"></canvas>
+  <button class="cord__hit" id="cordHit" role="switch" aria-checked="false" aria-label="Dark mode (pull the cord)"></button>
+</div>
+
+<style>
+  .cord {
+    position: fixed; top: 0; right: 0; width: min(100%, 340px); height: 520px; z-index: 70;
+    pointer-events: none; overflow: hidden; view-transition-name: cord;
+    transition: opacity .4s ease, transform .8s var(--e-spring);
+  }
+  /* phones and tablets: once you scroll past the hero the cord is drawn up out of the way */
+  .cord:global(.tucked) { transform: translateY(calc(-1 * var(--tuck, 200px))); }
+  .cord:global(.tucked) .cord__hit { pointer-events: none; }
+  /* steps aside while you walk through a door */
+  .cord:global(.away) { opacity: 0; }
+  .cord:global(.away) .cord__hit { pointer-events: none; }
+  /* a room shown inside the home page has no cord of its own: the home page's cord is the switch */
+  :global(html.embed) .cord { display: none; }
+  /* on a room page's narrow layout the cards pin right under the header, where the knob would hang over them */
+  @media (max-width: 899.98px) { :global(body.is-room) .cord { display: none; } }
+  .cord__cv { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .cord__hit {
+    position: absolute; left: 0; top: 0; width: 64px; height: 64px; margin: -32px 0 0 -32px;
+    border-radius: 50%; pointer-events: auto; touch-action: none; cursor: grab;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .cord__hit:active, .cord.dragging .cord__hit, .cord.dragging { cursor: grabbing; }
+  .cord__hit:focus-visible { outline: 2px solid var(--accent); outline-offset: -10px; }
+
+  /* the cord keeps swinging through the mode cross-fade instead of fading with the page */
+  :global(::view-transition-old(cord)) { display: none; }
+  :global(::view-transition-new(cord)) { animation: none; }
+  @media print { .cord { display: none; } }
+</style>

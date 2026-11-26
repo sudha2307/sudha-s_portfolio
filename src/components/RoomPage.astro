@@ -1,0 +1,112 @@
+---
+/**
+ * A door's page ("room"): the projects behind that door as stacked cards, each with its work
+ * on an iPhone (mobile apps) or a monitor (websites, UI/UX). Card behaviour lives in scripts/roomCards.ts.
+ */
+import '../styles/room.css';
+import Base from '../layouts/Base.astro';
+import Phone from './Phone.astro';
+import Monitor from './Monitor.astro';
+import StoreCards from './StoreCards.astro';
+import { doors, projects } from '../data/site';
+
+interface Props { slug: string }
+const { slug } = Astro.props;
+const door = doors.find((d) => d.slug === slug)!;
+const list = projects[slug] ?? [];
+const count = `${String(list.length).padStart(2, '0')} project${list.length === 1 ? '' : 's'}`;
+const isLive = (href?: string) => !!href && href !== '#';
+/** websites with full-page screenshots (scroll-linked on the monitor) */
+const hasPages = (p: (typeof list)[number]) => door.device !== 'phone' && !p.media?.video && !!(p.media?.shot || p.media?.pages?.length);
+/** a paragraph, with [words](https://…) turned into links */
+const rich = (t: string) => t.split(/(\[[^\]]+\]\([^)\s]+\))/).filter(Boolean).map((part) => {
+  const m = /^\[([^\]]+)\]\(([^)\s]+)\)$/.exec(part);
+  return m ? { text: m[1], href: m[2] } : { text: part, href: '' };
+});
+const initials = (t: string) => t.split(/\s+/).filter((w) => /^[A-Za-z]/.test(w)).slice(0, 2).map((w) => w[0]).join('').toUpperCase();
+---
+<Base title={door.title} description={door.intro} current={slug} bodyClass="is-room">
+  <div class="glow" aria-hidden="true"></div>
+  <div class:list={['rm shell', `rm--${door.device}`]} style={`--door:${door.color};--door-dk:${door.colorDark}`}>
+    <div class="rm__top" data-rise style="--r:0">
+      <a class="chip rm__back" href="/#works" data-back>← Back to the doors</a>
+    </div>
+
+    <section class="rm__intro">
+      <h1 data-rise style="--r:1">{door.title}</h1>
+      <div data-rise style="--r:2">
+        <p>{door.intro}</p>
+        <span class="rm__count">{count}</span>
+      </div>
+    </section>
+
+    <section class="stack" id="stack" aria-label="Projects">
+      {list.map((p, i) => (
+        <>
+        {/* a website's full-page screenshot scrolls with the page: this marker tells how far past pinning we are */}
+        {hasPages(p) && <span class="card__mark" aria-hidden="true"></span>}
+        <article class:list={['card', { flip: i % 2 === 1 }]} style={`--i:${i}`} aria-labelledby={`p${i}`}>
+          <div class="card__in">
+            <div class="card__info">
+              {door.device === 'phone' ? (
+                <div class="app">
+                  {p.media?.icon
+                    ? <img src={p.media.icon} alt="" width="58" height="58" decoding="async" loading={i ? 'lazy' : 'eager'} />
+                    : <span class="app__ph" aria-hidden="true">{initials(p.title)}</span>}
+                  <p class="card__meta"><span>{p.meta}</span></p>
+                </div>
+              ) : (
+                <p class="card__meta"><span class="no">{String(i + 1).padStart(2, '0')}</span><i></i><span>{p.meta}</span></p>
+              )}
+              <h2 id={`p${i}`}>{p.title}</h2>
+              <p class="sub">{p.sub}</p>
+              <div class="desc">{p.desc.split('\n\n').map((para) => (
+                <p>{rich(para).map((r) => r.href ? <a href={r.href} target="_blank" rel="noopener noreferrer">{r.text}</a> : r.text)}</p>
+              ))}</div>
+              <ul class="tags">{p.tags.map((t) => <li>{t}</li>)}</ul>
+              {p.stack?.length && (
+                <div class="stk">
+                  <span class="stk__h">Built with</span>
+                  <ul>{p.stack.map((t) => <li>{t}</li>)}</ul>
+                </div>
+              )}
+              {p.stores?.length && <StoreCards stores={p.stores} title={p.title} />}
+              {isLive(p.link) ? (
+                <a class="live" href={p.link} target="_blank" rel="noopener noreferrer">
+                  {door.device === 'phone' ? 'View the app' : 'Visit live site'}
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M8 7h9v9"/></svg>
+                </a>
+              ) : p.note ? (
+                <span class="note">{p.note}</span>
+              ) : null}
+            </div>
+            <div class="stage" aria-hidden={(p.media?.pages?.length ?? 0) > 1 ? undefined : "true"}>
+              {door.device === 'phone'
+                ? <Phone project={p} index={i} />
+                : <Monitor project={p} index={i} variant={slug === 'ui-ux-designer' ? 'dashboard' : 'site'} />}
+            </div>
+          </div>
+          <div class="card__dim"></div>
+        </article>
+        {/* ...and this spacer is the extra scroll it stays pinned for (its height is set in scripts/roomCards.ts) */}
+        {hasPages(p) && <span class="card__hold" aria-hidden="true"></span>}
+        </>
+      ))}
+    </section>
+
+    <section class="outro" data-outro>
+      <p>Have something like this in mind?</p>
+      <div class="outro__cta">
+        <button class="pill pill--dark pill--arrow" data-contact>
+          <span class="pill__in" data-h="s 1 1.04" data-hs="320 18" data-ht=".pill">
+            Let's build it
+            <span class="pill__badge"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
+          </span>
+        </button>
+        <a class="pill pill--outline" href="/#works" data-back>
+          <span class="pill__in" data-h="s 1 1.04" data-hs="320 18" data-ht=".pill">Back to the doors</span>
+        </a>
+      </div>
+    </section>
+  </div>
+</Base>

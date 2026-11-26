@@ -1,0 +1,122 @@
+---
+/**
+ * "My ability card": a holographic trading card in a full-screen layer.
+ * It leans toward the pointer, follows a finger or the phone's own tilt, and flips over on a click / tap
+ * anywhere except its links. Pure CSS 3D + transforms (scripts/abilityCard.ts): no 3D library.
+ */
+import fs from 'node:fs';
+import path from 'node:path';
+import '../styles/ability-card.css';
+import * as icons from 'simple-icons';
+import { site } from '../data/site';
+
+type SimpleIcon = { path: string };
+const si = icons as unknown as Record<string, SimpleIcon>;
+
+/* age from the date of birth (worked out again in the browser, so it never goes stale) */
+const ageOn = (iso: string, now = new Date()) => {
+  const b = new Date(`${iso}T00:00:00`);
+  if (!iso || Number.isNaN(b.getTime())) return null;
+  let a = now.getFullYear() - b.getFullYear();
+  if (now.getMonth() < b.getMonth() || (now.getMonth() === b.getMonth() && now.getDate() < b.getDate())) a--;
+  return a;
+};
+const age = ageOn(site.birthDate);
+
+/* the résumé button only turns on once the PDF is actually in public/ */
+const hasResume = fs.existsSync(path.join(process.cwd(), 'public', site.resume));
+
+/* LinkedIn's mark isn't in simple-icons any more, so a plain "in" is drawn here */
+const LINKEDIN = 'M20.45 20.45h-3.56v-5.57c0-1.33-.02-3.04-1.85-3.04-1.86 0-2.14 1.45-2.14 2.94v5.67H9.34V9h3.42v1.56h.05c.48-.9 1.64-1.85 3.37-1.85 3.6 0 4.27 2.37 4.27 5.46v6.28ZM5.34 7.43a2.06 2.06 0 1 1 0-4.13 2.06 2.06 0 0 1 0 4.13ZM7.12 20.45H3.56V9h3.56v11.45Z';
+const socials = [
+  { name: 'LinkedIn', href: site.socials.linkedin, path: LINKEDIN },
+  { name: 'GitHub', href: site.socials.github, path: si.siGithub.path },
+  { name: 'Instagram', href: site.socials.instagram, path: si.siInstagram.path },
+];
+---
+<div class="holo" id="holo" role="dialog" aria-modal="true" aria-label="Sudhakar's ability card" hidden>
+  <button class="holo__x" id="holoClose">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>
+    Close
+  </button>
+
+  <div class="holo__stage">
+    <div class="hc" id="hc">
+      <span class="hc__aura" aria-hidden="true"></span>
+      <div class="hc__in">
+
+        <!-- front -->
+        <div class="hc__face hc__front" aria-label="Card front">
+          <div class="hc__frame">
+            <span class="hc__top">
+              <span class="hc__kind">Ability card</span>
+              <span class="hc__no">No. 001</span>
+            </span>
+            <span class="hc__win">
+              <span class="hc__bg"></span>
+              <img class="hc__me" src="/images/hero-color.webp" alt="" width="726" height="814" decoding="async" loading="lazy" />
+              <span class="hc__wsh"></span>
+              <span class="hc__type">{site.role}</span>
+            </span>
+            <span class="hc__name"><b>{site.name}</b></span>
+
+            <dl class="hc__facts">
+              <div><dt>Experience</dt><dd>{site.experience}</dd></div>
+              <div><dt>Age</dt><dd data-age={site.birthDate}>{age ?? '—'}</dd></div>
+              <div><dt>Phone</dt><dd><a href={site.phoneHref}>{site.phone}</a></dd></div>
+              <div><dt>Email</dt><dd><a href={`mailto:${site.email}`}>{site.email}</a></dd></div>
+              <div><dt>Location</dt><dd>{site.location}</dd></div>
+            </dl>
+
+            {hasResume ? (
+              <a class="hc__cv" href={site.resume} download="Sudhakar-M-Resume.pdf">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg>
+                Download résumé
+              </a>
+            ) : (
+              <span class="hc__cv is-off" aria-disabled="true">Résumé coming soon</span>
+            )}
+
+            <span class="hc__social">
+              {socials.map((s) => (
+                <a href={s.href} target="_blank" rel="noopener noreferrer" aria-label={`${s.name} (opens in a new tab)`} title={s.name}>
+                  <svg viewBox="0 0 24 24" aria-hidden="true"><path d={s.path} /></svg>
+                </a>
+              ))}
+            </span>
+          </div>
+          <span class="hc__foil"></span>
+          <span class="hc__sheen"></span>
+          <span class="hc__glare"></span>
+        </div>
+
+        <!-- back -->
+        <div class="hc__face hc__back" aria-label="Card back">
+          <div class="hc__frame hc__frame--back">
+            <span class="hc__top"><span class="hc__kind">Credentials</span><span class="hc__no">{site.role}</span></span>
+            <span class="hc__seal" aria-hidden="true"><span>SM</span></span>
+            <span class="hc__list">
+              <span><small>Education</small><b>B.Sc. Information Technology</b><em>Sadakathullah Appa College · 2022–2025 · CGPA 7.71</em></span>
+              <span><small>Now</small><b>Software Developer, FuelDigi</b><em>HRMS, CRM, ERP · since Nov 2025</em></span>
+              <span><small>Certified</small><b>Flutter · Figma · React · Python</b><em>Simplilearn · Guvi · Meta · Infosys</em></span>
+            </span>
+            <span class="hc__social">
+              {socials.map((s) => (
+                <a href={s.href} target="_blank" rel="noopener noreferrer" aria-label={`${s.name} (opens in a new tab)`} title={s.name}>
+                  <svg viewBox="0 0 24 24" aria-hidden="true"><path d={s.path} /></svg>
+                </a>
+              ))}
+            </span>
+          </div>
+          <span class="hc__foil"></span>
+          <span class="hc__glare"></span>
+        </div>
+
+      </div>
+    </div>
+    <button type="button" class="hc__hint" id="hcFlip">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 0 1 15.5-6.2L21 8M21 3v5h-5M21 12a9 9 0 0 1-15.5 6.2L3 16M3 21v-5h5"/></svg>
+      <span class="fine">Move to tilt · Click to flip</span><span class="touch">Drag to tilt · Tap to flip</span>
+    </button>
+  </div>
+</div>

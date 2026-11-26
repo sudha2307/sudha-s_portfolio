@@ -1,0 +1,126 @@
+---
+import { doors, site } from '../data/site';
+const year = new Date().getFullYear();
+---
+<div class="sfw">
+  <footer class="sf" id="contact" aria-labelledby="sfTitle">
+    <div class="sf__in">
+      <p class="sf__eye"><i></i>{site.status} · Ready for new challenges</p>
+      <h2 class="sf__h" id="sfTitle">Up for the next challenge?<span>Let's build what's next.</span></h2>
+      <p class="sf__p">
+        I love taking on new challenges, exploring new technologies and growing with every product I build,
+        across mobile apps, websites and interfaces. Grab my résumé, or reach out and let's talk.
+      </p>
+      <div class="sf__cta">
+        <a class="sf__btn sf__btn--dl" href={site.resume} download="Sudhakar-M-Resume.pdf">
+          Download résumé
+          <b><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg></b>
+        </a>
+        <button class="sf__ghost" data-go="works">See my work</button>
+      </div>
+
+      <div class="sf__cols">
+        <div>
+          <h3>Work</h3>
+          <ul class="work">
+            {doors.map((d, i) => <li><a href={`/${d.slug}/`} data-door={i}>{d.title}</a></li>)}
+          </ul>
+        </div>
+        <div>
+          <h3>Navigate</h3>
+          <ul>
+            <li><a href="/" data-go="home">Home</a></li>
+            <li><a href="/#skills" data-go="skills">Skills</a></li>
+            <li><a href="/#about" data-go="about">My story</a></li>
+            <li><a href="/#certifications" data-go="certifications">Certifications</a></li>
+          </ul>
+        </div>
+        <div>
+          <h3>Contact</h3>
+          <ul>
+            <li><a href={`mailto:${site.email}`}>{site.email}</a></li>
+            <li><a href={site.phoneHref}>{site.phone}</a></li>
+            <li class="st">{site.reach}</li>
+            <li class="st">Today's visitors&nbsp;<b data-visits>—</b></li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="sf__bot">
+        <span>© <span data-year>{year}</span> {site.name}. Designed and built by Sudhakar.</span>
+        <button data-top>Back to top ↑</button>
+      </div>
+    </div>
+  </footer>
+</div>
+
+<style>
+  .sfw { position: relative; z-index: 2; background: transparent; margin-top: -2rem; }
+  .sf {
+    --sf-bg: #1A1818; --sf-fg: #E8E4E0; --sf-rgb: 232, 228, 224; --sf-acc: #C4B0B0;
+    position: relative; z-index: 2; background: var(--sf-bg); color: var(--sf-fg);
+    border-radius: 2rem 2rem 0 0; overflow: hidden;
+  }
+  :global(html[data-mode='dark']) .sf { --sf-bg: #0F0E0E; }
+  .sf__in { position: relative; z-index: 1; max-width: 88rem; margin: 0 auto; padding: 5.5rem 1.25rem 1.5rem; }
+  @media (min-width: 1024px) { .sf__in { padding: 7rem 5.5rem 1.75rem; } }
+
+  .sf__eye {
+    display: inline-flex; align-items: center; gap: .6rem; font-size: .8125rem; font-weight: 500;
+    letter-spacing: .06em; text-transform: uppercase; color: rgba(var(--sf-rgb), .6);
+  }
+  .sf__eye i {
+    width: .5rem; height: .5rem; border-radius: 50%; background: #8FBF7A;
+    box-shadow: 0 0 0 0 rgba(143, 191, 122, .6); animation: sfPulse 2.2s ease-out infinite;
+  }
+  .sf__h {
+    margin: 1.4rem 0 1.25rem; font-size: clamp(2.75rem, 7.5vw, 6.5rem); font-weight: 600;
+    line-height: .95; letter-spacing: -.035em;
+  }
+  .sf__h span { display: block; color: rgba(var(--sf-rgb), .42); }
+  .sf__p { max-width: 46ch; font-size: 1.0625rem; line-height: 1.6; color: rgba(var(--sf-rgb), .7); }
+
+  .sf__cta { display: flex; flex-wrap: wrap; gap: .75rem; margin-top: 2.25rem; }
+  .sf__btn {
+    display: inline-flex; align-items: center; gap: .8rem; height: 3.5rem; padding: 0 .55rem 0 1.6rem;
+    border-radius: 999px; background: var(--sf-fg); color: var(--sf-bg); font-size: 1rem; font-weight: 500;
+    transition: transform .35s var(--e-soft);
+  }
+  .sf__btn b { display: grid; place-items: center; width: 2.5rem; height: 2.5rem; border-radius: 50%; background: var(--sf-bg); color: var(--sf-fg); }
+  .sf__btn svg { width: 1.05rem; height: 1.05rem; transition: transform .35s var(--e-soft); }
+  .sf__btn:hover { transform: translateY(-2px); }
+  .sf__btn:hover svg { transform: translateX(3px); }
+  .sf__btn--dl:hover svg { transform: translateY(2px); }
+  .sf__ghost {
+    display: inline-flex; align-items: center; height: 3.5rem; padding: 0 1.5rem; border-radius: 999px;
+    border: 1px solid rgba(var(--sf-rgb), .2); color: var(--sf-fg); font-size: 1rem; font-weight: 500;
+    transition: background .25s;
+  }
+  .sf__ghost:hover { background: rgba(var(--sf-rgb), .07); }
+
+  .sf__cols {
+    display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 2.25rem 1.5rem;
+    margin-top: 5rem; padding-top: 2.5rem; border-top: 1px solid rgba(var(--sf-rgb), .12);
+  }
+  .sf__cols > div:first-child { grid-column: 1 / -1; }
+  @media (min-width: 768px) {
+    .sf__cols { grid-template-columns: 2fr 1fr 1.2fr; }
+    .sf__cols > div:first-child { grid-column: auto; }
+  }
+  .sf__cols h3 {
+    margin-bottom: 1rem; font-size: .75rem; font-weight: 600; letter-spacing: .1em;
+    text-transform: uppercase; color: rgba(var(--sf-rgb), .66);
+  }
+  .sf__cols ul { display: flex; flex-direction: column; }
+  .sf__cols a { min-height: 44px; display: inline-flex; align-items: center; color: rgba(var(--sf-rgb), .85); transition: color .2s; }
+  .sf__cols a:hover { color: #fff; }
+  .sf__cols li.st { min-height: 32px; display: flex; align-items: center; font-size: .9375rem; color: rgba(var(--sf-rgb), .85); }
+  .sf__cols .work { display: grid; grid-template-columns: repeat(auto-fill, minmax(12rem, 1fr)); gap: 0 1.5rem; }
+
+  .sf__bot {
+    display: flex; flex-wrap: wrap; justify-content: space-between; gap: .75rem; margin-top: 1.75rem;
+    font-size: .8125rem; color: rgba(var(--sf-rgb), .68);
+  }
+  .sf__bot button { min-height: 44px; display: inline-flex; align-items: center; color: inherit; transition: color .2s; }
+  .sf__bot button:hover { color: var(--sf-fg); }
+</style>

@@ -1,0 +1,126 @@
+/* ============ Let's connect: one card per profile ============ */
+
+.cn {
+  position: relative; z-index: 1; overflow: hidden; padding: 8rem 0 9rem;
+  border-top: 1px solid rgba(26,24,24,.08);
+  background: linear-gradient(180deg, color-mix(in srgb, var(--background) 92%, #fff), var(--background));
+}
+html[data-mode='dark'] .cn { border-top-color: rgba(232,228,224,.06); background: var(--background); }
+/* a slow wash of the three platforms' colours behind the cards */
+.cn__glow {
+  position: absolute; inset: 20% -10% -10%; pointer-events: none; opacity: .5; filter: blur(60px);
+  background:
+    radial-gradient(30% 40% at 22% 55%, rgba(10,102,194,.22), transparent 70%),
+    radial-gradient(28% 38% at 50% 60%, rgba(26,24,24,.12), transparent 70%),
+    radial-gradient(30% 40% at 78% 55%, rgba(225,48,108,.22), transparent 70%);
+  animation: cnDrift 18s ease-in-out infinite alternate;
+}
+html[data-mode='dark'] .cn__glow { opacity: .7; }
+@keyframes cnDrift { to { transform: translate3d(2%, -3%, 0) scale(1.06); } }
+
+.cn__in { position: relative; }
+.cn__head { display: flex; flex-direction: column; align-items: center; gap: 1rem; max-width: 40rem; margin: 0 auto 4rem; text-align: center; }
+.cn__head h2 { font-size: clamp(2.6rem, 5.4vw, 4.75rem); font-weight: 700; line-height: .95; letter-spacing: -.035em; color: var(--paint); }
+.cn__sub { max-width: 44ch; font-size: 1.0625rem; line-height: 1.6; color: rgba(var(--fg-rgb), .7); }
+
+/* reveal: each piece rises in after the one before */
+.cn__rv { opacity: 0; transform: translateY(1.6rem); transition: opacity .8s var(--e-soft) var(--d, 0ms), transform 1s var(--e-soft) var(--d, 0ms); }
+.cn.in .cn__rv { opacity: 1; transform: none; }
+
+.cn__grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1.75rem; max-width: 66rem; margin: 0 auto; }
+@media (max-width: 899.98px) { .cn__grid { grid-template-columns: minmax(0, 26rem); justify-content: center; gap: 1.5rem; } }
+
+/* ---------- one card ---------- */
+.cnc { --brand: #0A66C2; --brand-rgb: 10, 102, 194; --grad: var(--brand); perspective: 900px; }
+.cnc--github { --brand: #1A1818; --brand-rgb: 26, 24, 24; --grad: linear-gradient(90deg, #3a3434, #1A1818); }
+html[data-mode='dark'] .cnc--github { --brand: #E8E4E0; --brand-rgb: 232, 228, 224; --grad: linear-gradient(90deg, #E8E4E0, #b9b2ab); }
+.cnc--instagram { --brand: #E1306C; --brand-rgb: 225, 48, 108; --grad: linear-gradient(90deg, #F59E0B, #F43F5E 50%, #9333EA); }
+.cnc--linkedin { --grad: linear-gradient(90deg, #0A66C2, #378fe9); }
+
+/* the part that lifts and leans (the script sets --rx / --ry from the pointer) */
+.cnc__tilt {
+  --rx: 0deg; --ry: 0deg;
+  position: relative; height: 100%; border-radius: 2rem; overflow: hidden; isolation: isolate;
+  background: var(--panel); border: 2px solid var(--line);
+  box-shadow: 0 1.2rem 2.4rem -1.6rem rgba(26,24,24,.35);
+  transform: translateY(0) rotateX(var(--rx)) rotateY(var(--ry));
+  transition: transform .6s var(--e-soft), border-color .35s ease, box-shadow .45s ease;
+}
+html[data-mode='dark'] .cnc__tilt { background: #221F1F; box-shadow: 0 1.2rem 2.4rem -1.6rem rgba(0,0,0,.8); }
+.cnc:hover .cnc__tilt, .cnc:focus-within .cnc__tilt {
+  transform: translateY(-.5rem) rotateX(var(--rx)) rotateY(var(--ry));
+  border-color: rgba(var(--brand-rgb), .6);
+  box-shadow: 0 2.2rem 3.6rem -1.8rem rgba(var(--brand-rgb), .35), 0 .6rem 1.2rem -.6rem rgba(26,24,24,.2);
+}
+.cnc.live .cnc__tilt { transition: transform .18s ease-out, border-color .35s ease, box-shadow .45s ease; }
+
+/* the platform's stripe across the top */
+.cnc__stripe { display: block; height: .4rem; background: var(--grad); }
+/* a wash of the platform's colour from the top on hover */
+.cnc__sheen {
+  position: absolute; inset: 0; z-index: -1; pointer-events: none; opacity: 0; transition: opacity .35s ease;
+  background: linear-gradient(180deg, rgba(var(--brand-rgb), .08), rgba(var(--brand-rgb), .02) 45%, transparent 75%);
+}
+.cnc:hover .cnc__sheen, .cnc:focus-within .cnc__sheen { opacity: 1; }
+
+.cnc__body { display: flex; flex-direction: column; align-items: center; padding: 2.4rem 2rem 2.2rem; text-align: center; }
+
+/* avatar: the photo in a ring of the platform's colour, with a verified tick */
+.cnc__avatar { position: relative; width: 5.5rem; height: 5.5rem; margin-bottom: 1.25rem; transition: transform .4s var(--e-soft); }
+.cnc:hover .cnc__avatar { transform: scale(1.06); }
+.cnc__ring {
+  position: absolute; inset: 0; border-radius: 50%; background: var(--grad);
+  box-shadow: 0 .4rem 1rem -.3rem rgba(var(--brand-rgb), .45);
+}
+.cnc--instagram .cnc__ring, .cnc--linkedin .cnc__ring { background: conic-gradient(from 0deg, #F59E0B, #F43F5E, #9333EA, #F59E0B); animation: cnSpin 6s linear infinite; }
+.cnc--linkedin .cnc__ring { background: conic-gradient(from 0deg, #0A66C2, #6cb4ff, #0A66C2); }
+@keyframes cnSpin { to { transform: rotate(360deg); } }
+.cnc__face {
+  position: absolute; inset: .2rem; border-radius: 50%; overflow: hidden; background: var(--panel);
+  box-shadow: 0 0 0 .2rem var(--panel);
+}
+html[data-mode='dark'] .cnc__face { background: #221F1F; box-shadow: 0 0 0 .2rem #221F1F; }
+/* the platform's own logo in the circle, in its colour */
+.cnc__face { display: grid; place-items: center; }
+.cnc__face svg { width: 46%; height: 46%; fill: var(--brand); transition: transform .4s var(--e-soft); }
+.cnc--github .cnc__face svg { fill: var(--foreground); }
+.cnc:hover .cnc__face svg { transform: scale(1.08) rotate(-4deg); }
+.cnc__tick {
+  position: absolute; right: -.1rem; bottom: -.1rem; display: grid; place-items: center; width: 1.6rem; height: 1.6rem; border-radius: 50%;
+  color: #fff; background: #1D9BF0; border: 2px solid var(--panel);
+}
+html[data-mode='dark'] .cnc__tick { border-color: #221F1F; }
+.cnc__tick svg { width: .8rem; height: .8rem; }
+
+.cnc__platform { font-family: var(--mono); font-size: .6875rem; font-weight: 800; letter-spacing: .2em; text-transform: uppercase; color: var(--brand); }
+.cnc--github .cnc__platform { color: rgba(var(--fg-rgb), .75); }
+.cnc__handle { margin-top: .35rem; font-size: 1.5rem; font-weight: 700; letter-spacing: -.02em; color: var(--foreground); }
+.cnc__subline { margin-top: .2rem; font-size: .8125rem; color: rgba(var(--fg-rgb), .55); }
+.cnc__bar { display: block; width: 2.5rem; height: .25rem; margin: 1.1rem 0 1rem; border-radius: 99px; background: var(--grad); transition: width .4s var(--e-soft); }
+.cnc:hover .cnc__bar, .cnc:focus-within .cnc__bar { width: 4.5rem; }
+.cnc__blurb { min-height: 2.8em; font-size: .9375rem; line-height: 1.45; color: rgba(var(--fg-rgb), .7); margin-bottom: 1.5rem; }
+
+/* the action button, in the platform's colours, with a sweep of light on hover */
+.cnc__btn {
+  position: relative; overflow: hidden; display: flex; align-items: center; justify-content: center; gap: .55rem;
+  width: 100%; min-height: 3.25rem; padding: 0 1.25rem; border-radius: 1rem;
+  background: var(--grad); color: #fff; font-size: .9375rem; font-weight: 700; text-decoration: none;
+  box-shadow: 0 .6rem 1.2rem -.5rem rgba(var(--brand-rgb), .45);
+  transition: transform .3s var(--e-soft), box-shadow .3s ease, filter .2s;
+}
+html[data-mode='dark'] .cnc--github .cnc__btn { color: #1A1818; }
+.cnc__btn svg { width: 1.2rem; height: 1.2rem; fill: currentColor; flex: none; }
+.cnc__btn::after {
+  content: ''; position: absolute; top: 0; bottom: 0; left: -60%; width: 40%; pointer-events: none;
+  background: linear-gradient(100deg, transparent, rgba(255,255,255,.45), transparent); transform: skewX(-18deg);
+  transition: left .7s var(--e-soft);
+}
+.cnc__btn:hover { transform: scale(1.02); box-shadow: 0 1rem 2rem -.6rem rgba(var(--brand-rgb), .55); }
+.cnc:hover .cnc__btn::after, .cnc__btn:focus-visible::after { left: 120%; }
+.cnc__btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+
+@media (prefers-reduced-motion: reduce) {
+  .cn__rv { opacity: 1; transform: none; transition: none; }
+  .cn__glow, .cnc__ring { animation: none !important; }
+  .cnc__tilt { transition: border-color .2s, box-shadow .2s; transform: none !important; }
+}

@@ -1,0 +1,106 @@
+---
+/**
+ * Certifications: a scroll-driven showcase. The section pins while you scroll; on the right, three shelves
+ * of three certificates glide past one at a time. The shelf in the middle is lit and sharp, the ones above
+ * and below fade back. On the left, the words stay put and the shelf name and counter follow along.
+ * Click any certificate for the viewer (scripts/certs.ts).
+ */
+import '../styles/certs.css';
+import { certifications as certs, certShelves } from '../data/site';
+
+const bySlug = new Map(certs.map((c, i) => [c.slug, { ...c, idx: i }]));
+const shelves = certShelves.map((s) => ({ ...s, items: s.slugs.map((slug) => bySlug.get(slug)!).filter(Boolean) }));
+const issuers = [...new Set(certs.map((c) => c.issuer.split(' · ')[0]))];
+const pad = (n: number) => String(n).padStart(2, '0');
+---
+<section id="certifications" class="shw" aria-labelledby="certsTitle" style={`--n:${shelves.length}`}>
+  <div class="shw__pin">
+    <div class="shw__tex" aria-hidden="true"></div>
+    <div class="shell shw__stage">
+
+      <!-- left: the words, pinned -->
+      <div class="shw__copy">
+        <p class="eyebrow">Certifications</p>
+        <h2 id="certsTitle">Proof on paper.</h2>
+        <p class="shw__p">
+          {certs.length} certificates from {issuers.slice(0, 5).join(', ')} and more: the courses and internship
+          behind the work. Pick any certificate for a closer look.
+        </p>
+        <div class="shw__now" aria-hidden="true">
+          <span class="shw__count"><b id="shwCount">01</b> / {pad(shelves.length)}</span>
+          <span class="shw__label" id="shwLabel">{shelves[0].label}</span>
+        </div>
+        <ol class="shw__dots" aria-hidden="true">
+          {shelves.map((s, i) => (
+            <li class:list={[{ on: i === 0 }]}><i></i><span>{s.label}</span></li>
+          ))}
+        </ol>
+        <p class="shw__hint" aria-hidden="true">Scroll to browse the shelves</p>
+      </div>
+
+      <!-- right: the shelves -->
+      <div class="shw__view">
+        <div class="shw__track" id="shwTrack">
+          {shelves.map((s, si) => (
+            <div class:list={['shelf', { on: si === 0 }]} role="group" aria-label={`Shelf ${si + 1}: ${s.label}`} style={`--s:${si}`}>
+              <ul class="shelf__row">
+                {s.items.map((c, k) => (
+                  <li class="cert" style={`--k:${k}`}>
+                    <button type="button" class="cert__btn" data-idx={c.idx} aria-haspopup="dialog" aria-label={`View certificate: ${c.title}, ${c.issuer}, ${c.date}`}>
+                      <span class="cert__frame">
+                        <img
+                          src={`/certs/${c.slug}-sm.webp`} alt="" loading="lazy" decoding="async"
+                          width={Math.min(640, c.w)} height={Math.round(Math.min(640, c.w) * c.h / c.w)}
+                          class:list={[{ tall: c.h > c.w }]}
+                        />
+                        <span class="cert__zoom" aria-hidden="true">
+                          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/></svg>
+                        </span>
+                      </span>
+                      <span class="cert__cap">
+                        <b>{c.title}</b>
+                        <small>{c.issuer} · {c.date}</small>
+                      </span>
+                    </button>
+                  </li>
+                ))}
+              </ul>
+              <span class="shelf__board" aria-hidden="true"></span>
+            </div>
+          ))}
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- the viewer -->
+  <div class="cv" id="certView" role="dialog" aria-modal="true" aria-labelledby="cvTitle" hidden>
+    <button class="cv__x" id="cvClose" aria-label="Close">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>
+    </button>
+    <button class="cv__nav cv__prev" id="cvPrev" aria-label="Previous certificate">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg>
+    </button>
+    <button class="cv__nav cv__next" id="cvNext" aria-label="Next certificate">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>
+    </button>
+    <div class="cv__stage">
+      <figure class="cv__fig">
+        <span class="cv__mat"><img id="cvImg" alt="" /></span>
+      </figure>
+      <div class="cv__info">
+        <p class="cv__count" id="cvCount">01 / 09</p>
+        <h3 id="cvTitle">Certificate</h3>
+        <p class="cv__by" id="cvBy"></p>
+        <p class="cv__detail" id="cvDetail"></p>
+        <div class="cv__meta">
+          <span class="cv__tag" id="cvTag"></span>
+          <a class="cv__verify" id="cvVerify" href="#" target="_blank" rel="noopener noreferrer" hidden>
+            Verify
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M8 7h9v9"/></svg>
+          </a>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>

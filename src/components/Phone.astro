@@ -1,0 +1,68 @@
+---
+/** An iPhone, turned slightly side-on: titanium frame, bezel, Dynamic Island, status bar. */
+import type { Project } from '../data/site';
+interface Props { project: Project; index: number }
+const { project: p, index } = Astro.props;
+const m = p.media ?? {};
+/* app screens, switched with ‹ › (scripts/roomCards.ts) */
+const pages = m.video ? [] : m.pages ?? [];
+const multi = pages.length > 1;
+---
+<div class="phone">
+  <div class="phone__body">
+    <i class="phone__btn l" style="top:19%;height:4%"></i>
+    <i class="phone__btn l" style="top:26%;height:7.5%"></i>
+    <i class="phone__btn l" style="top:35%;height:7.5%"></i>
+    <i class="phone__btn r" style="top:28%;height:11%"></i>
+    <div class:list={['phone__screen', { multi, appscr: pages.length > 0 }]} style={m.screenBg ? `--app-bg:${m.screenBg}` : undefined}>
+      {m.video ? (
+        <video muted loop playsinline preload="metadata" poster={m.poster} src={m.video}></video>
+      ) : pages.length ? (
+        <>
+          {pages.map((pg, k) => (
+            <img
+              class:list={['page', { on: k === 0 }]}
+              src={pg.src}
+              alt={`${p.title}: the ${pg.name} screen`}
+              data-name={pg.name}
+              decoding="async"
+              loading={index || k ? 'lazy' : 'eager'}
+            />
+          ))}
+          {multi && (
+            <>
+              <button type="button" class="pg pg--prev" data-pg="-1" aria-label="Previous screen of the app">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6" /></svg>
+              </button>
+              <button type="button" class="pg pg--next" data-pg="1" aria-label="Next screen of the app">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6" /></svg>
+              </button>
+              <span class="pg__name" aria-live="polite"><b>1/{pages.length}</b>{pages[0].name}</span>
+            </>
+          )}
+        </>
+      ) : m.poster || m.shot ? (
+        <img src={m.poster ?? m.shot} alt="" decoding="async" loading={index ? 'lazy' : 'eager'} />
+      ) : (
+        /* placeholder: a skeleton of an app in the door's colour */
+        <div class="ph-ui">
+          <div class="ph-ui__head"><small>Welcome back</small><b>{p.title}</b></div>
+          <div class="ph-ui__hero"><span></span><span></span></div>
+          <div class="ph-ui__row"><i></i><i></i><i></i></div>
+          <div class="ph-ui__list"><i></i><i></i><i></i></div>
+          <span class="ph-ui__soon">Preview coming soon</span>
+          <div class="ph-ui__tab"><i class="on"></i><i></i><i></i><i></i></div>
+        </div>
+      )}
+      <div class:list={['sbar', { 'sbar--dark': m.statusDark }]}>
+        <span>9:41</span>
+        <span>
+          <svg viewBox="0 0 18 12" fill="currentColor"><rect x="0" y="8" width="3" height="4" rx="1"/><rect x="5" y="5.5" width="3" height="6.5" rx="1"/><rect x="10" y="3" width="3" height="9" rx="1"/><rect x="15" y="0" width="3" height="12" rx="1"/></svg>
+          <svg viewBox="0 0 16 12" fill="currentColor"><path d="M8 2.2c2.3 0 4.4.9 6 2.4l1.3-1.4A10.6 10.6 0 0 0 8 .3 10.6 10.6 0 0 0 .7 3.2L2 4.6a8.7 8.7 0 0 1 6-2.4Zm0 3.8c1.3 0 2.5.5 3.4 1.3l1.3-1.4A6.8 6.8 0 0 0 8 4.1a6.8 6.8 0 0 0-4.7 1.8l1.3 1.4C5.5 6.5 6.7 6 8 6Zm0 3.7c-.6 0-1.1.2-1.5.6L8 12l1.5-1.7c-.4-.4-.9-.6-1.5-.6Z"/></svg>
+          <svg viewBox="0 0 27 12" fill="none"><rect x=".5" y=".5" width="22" height="11" rx="3.2" stroke="currentColor" opacity=".4"/><rect x="2" y="2" width="19" height="8" rx="2" fill="currentColor"/><path d="M24.5 4v4c.8-.3 1.3-1.1 1.3-2s-.5-1.7-1.3-2Z" fill="currentColor" opacity=".45"/></svg>
+        </span>
+      </div>
+      <div class="island"></div>
+    </div>
+  </div>
+</div>

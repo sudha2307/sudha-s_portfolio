@@ -1,0 +1,67 @@
+---
+/**
+ * An app's store numbers as two small flip cards: downloads and rating on the front; click / tap / Enter turns the
+ * card over to show the store listing. Under them, Install (Google Play) and Get (App Store) buttons. They lean toward the pointer like the ability card (scripts/storeCards.ts).
+ */
+import { siAndroid, siApple } from 'simple-icons';
+import type { Project } from '../data/site';
+interface Props { stores: NonNullable<Project['stores']>; title: string }
+const { stores, title } = Astro.props;
+const PLATFORM = {
+  android: { name: 'Android', store: 'Google Play', icon: siAndroid.path },
+  ios: { name: 'iOS', store: 'App Store', icon: siApple.path },
+} as const;
+const TURN = 'M3 12a9 9 0 0 1 15.5-6.2L21 8M21 3v5h-5M21 12a9 9 0 0 1-15.5 6.2L3 16M3 21v-5h5'; // turn-over arrows
+const stars = (r: string) => `${Math.max(0, Math.min(100, (parseFloat(r) / 5) * 100))}%`;
+---
+<div class="appstores">
+<div class="stores">
+  {stores.map((s) => {
+    const P = PLATFORM[s.platform];
+    return (
+      <button
+        type="button"
+        class:list={['sc', `sc--${s.platform}`]}
+        aria-pressed="false"
+        aria-label={`${title} on ${P.name}: ${s.downloads} downloads, rated ${s.rating} out of 5. Turn the card over to see the listing`}
+      >
+        <span class="sc__in">
+          {/* front: the numbers */}
+          <span class="sc__face sc__num">
+            <span class="sc__plat">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d={P.icon} /></svg>
+              <span><b>{P.name}</b><small>{P.store}</small></span>
+            </span>
+            <span class="sc__stats">
+              <span class="sc__stat"><b>{s.downloads}</b><small>Downloads</small></span>
+              <span class="sc__stat">
+                <b>{s.rating}<i class="sc__star">★</i></b>
+                <span class="sc__stars" style={`--fill:${stars(s.rating)}`} aria-hidden="true"><span>★★★★★</span><span>★★★★★</span></span>
+              </span>
+            </span>
+            <span class="sc__turn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d={TURN} /></svg></span>
+            <span class="sc__glare"></span>
+          </span>
+          {/* back: the store listing */}
+          <span class="sc__face sc__shot">
+            <img src={s.img} alt="" width="800" height="318" decoding="async" loading="lazy" />
+            <span class="sc__chip"><svg viewBox="0 0 24 24" aria-hidden="true"><path d={P.icon} /></svg></span>
+            <span class="sc__turn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d={TURN} /></svg></span>
+            <span class="sc__glare"></span>
+          </span>
+        </span>
+      </button>
+    );
+  })}
+</div>
+{stores.some((s) => s.url) && (
+  <div class="getapp">
+    {stores.filter((s) => s.url).map((s) => (
+      <a class:list={['getapp__btn', `getapp__btn--${s.platform}`]} href={s.url} target="_blank" rel="noopener noreferrer" aria-label={`${s.platform === 'android' ? 'Install' : 'Get'} ${title} on ${PLATFORM[s.platform].store}`}>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d={PLATFORM[s.platform].icon} /></svg>
+        <span>{s.platform === 'android' ? 'Install' : 'Get'}</span>
+      </a>
+    ))}
+  </div>
+)}
+</div>

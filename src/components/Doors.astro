@@ -1,0 +1,48 @@
+---
+import '../styles/doors.css';
+import { doors } from '../data/site';
+const first = doors[0];
+---
+<section id="works" class="doors" aria-labelledby="doorsTitle" style={`--n:${doors.length}`}>
+  <div class="doors__tex" aria-hidden="true"></div>
+  <div class="doors__pin">
+    <div class="shell doors__wall">
+      <h2 class="sr-only" id="doorsTitle">My work, one door per skill</h2>
+      <p class="paint" aria-hidden="true">Magic happens <br class="mbr" />behind the doors</p>
+
+      <div class="dinfo" id="dinfo" aria-live="polite">
+        <h3 class="dinfo__h">{first.title}</h3>
+        <p class="dinfo__t">{first.tagline}</p>
+        <ul class="dinfo__p">{first.points.map((p) => <li>{p}</li>)}</ul>
+      </div>
+      <p class="doors__dots" aria-hidden="true">{doors.map((_, i) => <i class={i === 0 ? 'on' : undefined} />)}</p>
+
+      <ul class="doors__row">
+        {doors.map((d, i) => (
+          <li class="unit" style={`--i:${i};--door:${d.color};--door-dk:${d.colorDark}`}>
+            <a
+              class="doorway"
+              href={`/${d.slug}/`}
+              data-door-link={i}
+              aria-label={`Open the ${d.label} door`}
+              aria-description={`${d.tagline}: ${d.points.join(', ')}`}
+            >
+              <span class="casing"></span>
+              <span class="opening">
+                <span class="room"></span>
+                <span class="door">
+                  <span class="door__flute"></span>
+                  <span class="plate">{d.label}</span>
+                  <span class="handle"><span class="handle__lever"></span><span class="handle__lock"></span></span>
+                  <span class="door__shade"></span>
+                </span>
+                <span class="sill"></span>
+              </span>
+            </a>
+          </li>
+        ))}
+      </ul>
+    </div>
+  </div>
+  <div class="door-cursor" id="doorCursor" aria-hidden="true">Click to enter</div>
+</section>

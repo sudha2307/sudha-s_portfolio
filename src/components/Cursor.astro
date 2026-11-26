@@ -1,0 +1,52 @@
+---
+/** A brass cursor for mouse / trackpad users: a glowing dot at the tip and an aura ring trailing behind (scripts/cursor.ts). */
+---
+<div class="cur" id="cursor" aria-hidden="true">
+  <div class="cur__ring"><span></span></div>
+  <div class="cur__dot"><span></span></div>
+</div>
+
+<style>
+  .cur {
+    /* the site's brass: deeper on the light pages, warmer and brighter in dark mode */
+    --brass: #A8812F;
+    --brass-rgb: 168, 129, 47;
+    position: fixed; inset: 0; z-index: 9999; pointer-events: none; display: none;
+  }
+  :global(html[data-mode='dark']) .cur { --brass: #D6B26E; --brass-rgb: 214, 178, 110; }
+  :global(html.cursor-on) .cur { display: block; }
+
+  .cur__dot, .cur__ring { position: fixed; left: 0; top: 0; will-change: transform; opacity: 0; transition: opacity .25s ease; }
+  .cur.show .cur__dot, .cur.show .cur__ring { opacity: 1; }
+
+  /* 1. the sharp glowing dot right at the pointer tip */
+  .cur__dot span {
+    display: block; width: .625rem; height: .625rem; margin: -.3125rem 0 0 -.3125rem; border-radius: 50%;
+    background: var(--brass); box-shadow: 0 0 8px var(--brass);
+    transition: transform .075s ease-out;
+  }
+  /* 2. the aura ring, following a beat behind */
+  .cur__ring span {
+    display: block; width: 2rem; height: 2rem; margin: -1rem 0 0 -1rem; border-radius: 50%;
+    border: 1px solid rgba(var(--brass-rgb), .5); background: rgba(var(--brass-rgb), .03);
+    transition: transform .15s ease-out, border-color .2s ease, border-width .2s ease, background-color .2s ease, box-shadow .2s ease;
+  }
+
+  /* over something you can click: the dot draws in, the ring grows, fills and glows */
+  .cur.hover .cur__dot span { transform: scale(.6); }
+  .cur.hover .cur__ring span {
+    transform: scale(1.6); border: 2px solid var(--brass);
+    background: rgba(var(--brass-rgb), .15); box-shadow: 0 0 15px rgba(var(--brass-rgb), .4);
+  }
+  /* a press */
+  .cur.down .cur__ring span { transform: scale(.85); }
+  .cur.hover.down .cur__ring span { transform: scale(1.35); }
+  /* where something else takes over (a door's "Click to enter" badge, a text field's caret) */
+  .cur.away .cur__dot, .cur.away .cur__ring { opacity: 0; }
+
+  /* the native arrow steps aside while the brass cursor is on, except where you type */
+  :global(html.cursor-on), :global(html.cursor-on *) { cursor: none !important; }
+  :global(html.cursor-on input:not([type='radio']):not([type='checkbox'])),
+  :global(html.cursor-on textarea),
+  :global(html.cursor-on [contenteditable='true']) { cursor: text !important; }
+</style>

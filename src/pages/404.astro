@@ -1,0 +1,59 @@
+---
+/** Not found: a door that stays shut. */
+import '../styles/doors.css';
+import Base from '../layouts/Base.astro';
+---
+<Base title="Page not found" description="This page doesn't exist." noindex>
+  <section class="nf">
+    <div class="shell nf__in">
+      <div class="nf__copy">
+        <p class="eyebrow">404</p>
+        <h1>This door doesn't open.</h1>
+        <p class="nf__p">The page you were looking for isn't here. It may have moved, or the link may have a typo. The real doors are this way.</p>
+        <div class="nf__cta">
+          <a class="pill pill--dark pill--arrow" href="/#works">
+            <span class="pill__in" data-h="s 1 1.04" data-hs="320 18" data-ht=".pill">See the doors
+              <span class="pill__badge"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
+            </span>
+          </a>
+          <a class="pill pill--outline" href="/"><span class="pill__in" data-h="s 1 1.04" data-hs="320 18" data-ht=".pill">Home</span></a>
+        </div>
+      </div>
+      <div class="unit nf__door" style="--i:0;--door:#2b2726;--door-dk:#1f1c1b" aria-hidden="true">
+        <span class="doorway nf__way">
+          <span class="casing"></span>
+          <span class="opening">
+            <span class="room"></span>
+            <span class="door">
+              <span class="door__flute"></span>
+              <span class="plate">404</span>
+              <span class="handle"><span class="handle__lever"></span><span class="handle__lock"></span></span>
+              <span class="door__shade"></span>
+            </span>
+            <span class="sill"></span>
+          </span>
+        </span>
+      </div>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .nf {
+    min-height: 100svh; display: flex; align-items: center; padding: 8rem 0 6rem;
+    background: linear-gradient(180deg, var(--wall-hi) 0%, var(--wall) 60%);
+  }
+  .nf__in { display: grid; gap: 3rem; align-items: center; }
+  @media (min-width: 900px) { .nf__in { grid-template-columns: 1.3fr 1fr; } }
+  h1 { margin-top: 1rem; font-size: clamp(2.6rem, 6vw, 5rem); font-weight: 700; line-height: .98; letter-spacing: -.035em; color: var(--paint); }
+  .nf__p { margin-top: 1.25rem; max-width: 42ch; font-size: 1.0625rem; line-height: 1.6; color: rgba(var(--fg-rgb), .7); }
+  .nf__cta { display: flex; flex-wrap: wrap; gap: .75rem; margin-top: 2rem; }
+  .nf__door { max-width: 15rem; justify-self: center; }
+  .nf__way { cursor: default; }
+  /* it's locked: the handle gives, the door doesn't */
+  .nf__door:hover :global(.handle__lever) { transform: rotate(-32deg); }
+  .nf__door:hover :global(.door) { animation: nfRattle .5s ease .1s 1; }
+  @keyframes nfRattle {
+    20% { transform: rotateY(1.6deg); } 40% { transform: rotateY(0deg); } 60% { transform: rotateY(1deg); } 80% { transform: rotateY(0deg); }
+  }
+</style>

@@ -1,0 +1,94 @@
+---
+/**
+ * Skills as a mechanical keyboard: each technology is a keycap. Pressing one (hover, focus, tap)
+ * pushes it down, its brand colour glows underneath, and the display types out what it's used for.
+ * Icons come from simple-icons (CC0), inlined at build time.
+ */
+import '../styles/skills.css';
+import * as icons from 'simple-icons';
+import { skillRows } from '../data/site';
+
+type SimpleIcon = { title: string; hex: string; path: string };
+const byName = icons as unknown as Record<string, SimpleIcon>;
+/* icons drawn here rather than taken from simple-icons */
+const CUSTOM: Record<string, string> = {
+  // object-oriented programming: a class linked to two subclasses (outlined boxes, so it's drawn even-odd)
+  oop: 'M8.5 2h7v6h-7Z M10.1 3.6v2.8h3.8V3.6Z M2 16h7v6H2Z M3.6 17.6v2.8h3.8v-2.8Z M15 16h7v6h-7Z M16.6 17.6v2.8h3.8v-2.8Z M11.2 8h1.6v3.2h-1.6Z M5.5 11.2h13v1.6h-13Z M4.7 12.8h1.6V16H4.7Z M17.7 12.8h1.6V16h-1.6Z',
+};
+const iconFor = (slug: string): SimpleIcon | undefined =>
+  slug.startsWith('custom:')
+    ? { title: slug, hex: '', path: CUSTOM[slug.slice(7)] ?? '' }
+    : byName[`si${slug[0].toUpperCase()}${slug.slice(1)}`];
+
+/** brand colours too dark (or too light) to glow are drawn in the page's ink instead */
+const lum = (hex: string) => {
+  const [r, g, b] = [0, 2, 4].map((i) => parseInt(hex.slice(i, i + 2), 16) / 255);
+  return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+};
+const rows = skillRows.map((row) => ({
+  ...row,
+  keys: row.keys.map((k) => {
+    const ic = iconFor(k.icon);
+    const L = ic?.hex ? lum(ic.hex) : 0;
+    const neutral = !ic || !ic.hex || L < 0.12 || L > 0.9;
+    return { ...k, custom: k.icon.startsWith('custom:'), path: ic?.path ?? '', brand: neutral ? 'var(--foreground)' : `#${ic!.hex}`, glow: neutral ? 'rgba(var(--fg-rgb),.35)' : `#${ic!.hex}` };
+  }),
+}));
+const total = rows.reduce((n, r) => n + r.keys.length, 0);
+const COLS = 6;
+/* each row's heading key is a coloured accent key: red, purple, yellow, orange, violet (then round again) */
+const ACCENTS = [
+  { c: '#E5484D', ink: '#fff' },   // red
+  { c: '#8E4EC6', ink: '#fff' },   // purple
+  { c: '#F5C33B', ink: '#3a2a05' }, // yellow: dark letters read better
+  { c: '#F76B15', ink: '#fff' },   // orange
+  { c: '#6E56CF', ink: '#fff' },   // violet
+];
+---
+<section id="skills" class="skills" aria-labelledby="skillsTitle">
+  <div class="shell skills__in">
+    <header class="skills__head">
+      <p class="eyebrow">Skills</p>
+      <h2 id="skillsTitle">The toolbox behind <br class="dbr" />every door.</h2>
+      <p class="skills__p">
+        The {total} tools I reach for every day, from the first screen to the server behind it.
+        <span class="hint-fine">Hover a key</span><span class="hint-touch">Tap a key</span> to see what I use it for.
+      </p>
+    </header>
+
+    <div class="kb" id="kb">
+      <div class="kb__top">
+        <span class="kb__brand" aria-hidden="true">SM<b>·</b>{String(total).padStart(2, '0')}</span>
+        <div class="kb__screen" aria-live="polite">
+          <span class="kb__line"><span class="kb__prompt" aria-hidden="true">&gt;</span><b data-kb-name>press any key</b><i class="kb__caret" aria-hidden="true"></i></span>
+          <small data-kb-note>{total} keys · {rows.length} rows</small>
+        </div>
+        <span class="kb__leds" aria-hidden="true"><i></i><i></i><i></i></span>
+      </div>
+
+      <div class="kb__deck">
+        {rows.map((row, r) => (
+          <div class="kb__row" role="group" aria-label={row.label} style={`--span:${COLS - row.keys.length}`}>
+            <span class="kb__label" aria-hidden="true" style={`--mc:${ACCENTS[r % ACCENTS.length].c};--mink:${ACCENTS[r % ACCENTS.length].ink}`}><span>{row.label}</span></span>
+            {row.keys.map((k, i) => (
+              <button
+                type="button"
+                class="key"
+                style={`--brand:${k.brand};--glow:${k.glow};--k:${r * 6 + i}`}
+                data-name={k.name}
+                data-note={k.note}
+                aria-label={`${k.name}: ${k.note}`}
+              >
+                <span class="key__glow" aria-hidden="true"></span>
+                <span class="key__cap">
+                  <svg viewBox="0 0 24 24" aria-hidden="true"><path d={k.path} fill-rule={k.custom ? 'evenodd' : undefined} /></svg>
+                  <span class="key__name">{k.name}</span>
+                </span>
+              </button>
+            ))}
+          </div>
+        ))}
+      </div>
+    </div>
+  </div>
+</section>

@@ -1,0 +1,49 @@
+---
+/**
+ * "Let's go back in time." The chapters scroll naturally on the right. On the left, pinned: the year rolls
+ * back like an odometer as each chapter reaches the middle of the screen, a meter counts the chapters,
+ * and a tunnel of clock faces behind the year carries you into the past as you scroll (scripts/story.ts).
+ */
+import '../styles/story.css';
+import { timeline } from '../data/site';
+const n = timeline.length;
+const first = timeline[0];
+const digits = String(first.year).split('');
+---
+<section id="about" class="story is-now at-start" aria-labelledby="storyTitle" style={`--n:${n}`} data-ch="0">
+  <div class="story__amb" aria-hidden="true">{timeline.map(() => <i />)}</div>
+  <div class="shell story__stage">
+    <div class="story__clock">
+      <canvas class="story__bg" aria-hidden="true"></canvas>
+      <p class="eyebrow">My story</p>
+      <h2 class="story__h" id="storyTitle">Let's go back in time.</h2>
+      <div class="story__yr" aria-hidden="true">
+        {digits.map((d) => (
+          <span class="dg"><span class="dg__c" style={`--d:${d}`}>{Array.from({ length: 10 }, (_, k) => <i>{k}</i>)}</span></span>
+        ))}
+      </div>
+      <p class="story__when" aria-hidden="true">{first.when}</p>
+      <div class="story__meter" aria-hidden="true">
+        <svg class="story__rw" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7"/><path d="M3 4v5h5"/><path d="M12 7v5l3 2"/></svg>
+        <span class="story__count">01</span><span class="story__of">/ {String(n).padStart(2, '0')}</span>
+        <i class="story__bar"><b></b></i>
+      </div>
+    </div>
+
+    <div class="story__line">
+      <span class="story__rail" aria-hidden="true"></span>
+      <span class="story__ttrack" aria-hidden="true"><span class="story__tail"></span></span>
+      <span class="story__dtrack" aria-hidden="true"><span class="story__dot"></span></span>
+      <ol class="story__list">
+        {timeline.map((c, i) => (
+          <li class:list={['ch', { 'ch--now': i === 0, on: i === 0 }]} data-y={c.year} data-when={c.when}>
+            <p class="ch__date">{c.when}</p>
+            <h3 class="ch__t">{c.title}</h3>
+            <p class="ch__org">{c.org}</p>
+            <ul class="ch__b">{c.points.map((p) => <li>{p}</li>)}</ul>
+          </li>
+        ))}
+      </ol>
+    </div>
+  </div>
+</section>

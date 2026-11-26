@@ -1,0 +1,193 @@
+/* ============ The ability card: a holographic trading card ============
+   Everything that moves, moves by transform or opacity only (driven by --rx/--ry/--px/--py/--lift),
+   so a frame costs a composite, not a repaint. Sizes are in the card's own width (cqi). */
+
+.holo {
+  position: fixed; inset: 0; z-index: 118; display: grid; place-items: center;
+  background: radial-gradient(60% 48% at 50% 46%, #2a2220 0%, #120f0f 58%, #050404 100%);
+  opacity: 0; transition: opacity .4s ease;
+}
+.holo.on { opacity: 1; }
+.holo[hidden] { display: none; }
+.holo__x {
+  position: absolute; top: max(1rem, env(safe-area-inset-top)); right: max(1rem, env(safe-area-inset-right)); z-index: 2;
+  display: inline-flex; align-items: center; gap: .5rem; min-height: 44px; padding: 0 1rem; border-radius: 999px;
+  border: 1px solid rgba(255,255,255,.2); background: rgba(20,18,18,.6); -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px);
+  color: #F3EEEC; font: 600 .8125rem/1 var(--font);
+}
+.holo__x:hover { background: rgba(40,36,36,.8); }
+.holo__x svg { width: 1rem; height: 1rem; }
+.holo__stage { display: grid; justify-items: center; gap: 1.5rem; }
+.hc__hint {
+  display: inline-flex; align-items: center; gap: .55rem; min-height: 44px; padding: 0 1rem; border-radius: 99px;
+  font: 500 .6875rem/1 var(--mono); letter-spacing: .14em; text-transform: uppercase; color: rgba(232,228,224,.6); transition: color .2s, background .2s;
+}
+.hc__hint svg { width: .95rem; height: .95rem; }
+.hc__hint:hover, .hc__hint:focus-visible { color: #F3E3BE; background: rgba(255,255,255,.06); outline: none; }
+.hc__hint .touch { display: none; }
+@media (hover: none) { .hc__hint .fine { display: none; } .hc__hint .touch { display: inline; } }
+
+/* ---------- the card ---------- */
+.hc {
+  position: relative; display: block; width: min(84vw, calc(78svh * .714), 25rem); aspect-ratio: 5 / 7;
+  padding: 0; border: 0; background: none; cursor: pointer; perspective: 1100px; touch-action: none;
+  -webkit-tap-highlight-color: transparent; container-type: inline-size;
+  --rx: 0deg; --ry: 0deg; --px: 0; --py: 0; --lift: 0;
+  transform: translateY(1.5rem) scale(.94); opacity: 0; transition: transform .9s var(--e-soft), opacity .5s ease;
+}
+.holo.on .hc { transform: none; opacity: 1; }
+.hc:focus-visible { outline: none; }
+.hc:focus-visible .hc__front, .hc:focus-visible .hc__back { box-shadow: 0 0 0 3px #D6B26E, 0 34px 70px -26px rgba(0,0,0,.9); }
+/* only the side facing you can be clicked */
+.hc:not(.flip) .hc__back, .hc.flip .hc__front { pointer-events: none; }
+
+/* the warm light the card sits in */
+.hc__aura {
+  position: absolute; inset: -18% -16%; z-index: 0; pointer-events: none; opacity: calc(.62 + var(--lift) * .38);
+  background: radial-gradient(54% 44% at 50% 44%, rgba(230,176,110,.4), rgba(154,98,74,.14) 44%, transparent 70%);
+}
+.hc__in {
+  position: absolute; inset: 0; z-index: 1; transform-style: preserve-3d;
+  transform: rotateX(var(--rx)) rotateY(var(--ry)); transition: transform .85s var(--e-soft);
+}
+.hc.flip .hc__in { transform: rotateX(var(--rx)) rotateY(calc(180deg + var(--ry))); }
+.hc.live .hc__in { transition: transform .5s var(--e-soft); }
+
+.hc__face {
+  position: absolute; inset: 0; border-radius: 4.6cqi; overflow: hidden; isolation: isolate;
+  backface-visibility: hidden; -webkit-backface-visibility: hidden;
+  box-shadow: 0 34px 70px -26px rgba(0,0,0,.9), 0 4px 14px -6px rgba(0,0,0,.55);
+  /* the gilt edge */
+  background: linear-gradient(145deg, #f3e2b3 0%, #b8924f 22%, #f6e7bd 40%, #8f6d33 62%, #e6cf95 82%, #a7843f 100%);
+  padding: 2.4cqi;
+}
+.hc__back { transform: rotateY(180deg); }
+
+/* the card's body inside the gold edge */
+.hc__frame {
+  position: relative; display: flex; flex-direction: column; gap: 2.6cqi; height: 100%; padding: 4.2cqi 4.6cqi 3.6cqi;
+  border-radius: 2.8cqi; color: #F1EAE2; text-align: left;
+  background:
+    radial-gradient(120% 70% at 50% 0%, rgba(214,178,110,.16), transparent 60%),
+    repeating-linear-gradient(135deg, rgba(255,255,255,.025) 0 1px, transparent 1px 1.6cqi),
+    linear-gradient(170deg, #2a2423 0%, #1a1616 55%, #110e0e 100%);
+  box-shadow: inset 0 0 0 .35cqi rgba(0,0,0,.45), inset 0 0 0 .7cqi rgba(214,178,110,.35);
+}
+.hc__top { display: flex; justify-content: space-between; align-items: center; font-family: var(--mono); font-size: 2.6cqi; font-weight: 700; letter-spacing: .16em; text-transform: uppercase; }
+.hc__kind { color: #D6B26E; }
+.hc__no { color: rgba(241,234,226,.55); }
+
+/* the portrait window: two layers moving at different speeds read as depth */
+.hc__win {
+  position: relative; flex: none; height: 44cqi; border-radius: 2.4cqi; overflow: hidden;
+  box-shadow: inset 0 0 0 .35cqi rgba(214,178,110,.55), 0 1.2cqi 2.4cqi -1cqi rgba(0,0,0,.6);
+}
+.hc__bg {
+  position: absolute; inset: -8%;
+  background:
+    radial-gradient(circle at 50% 120%, transparent 30%, rgba(255,255,255,.07) 30.4% 31%, transparent 31.4% 42%, rgba(255,255,255,.06) 42.4% 43%, transparent 43.4% 54%, rgba(255,255,255,.05) 54.4% 55%, transparent 55.4%),
+    linear-gradient(135deg, #22304a 0%, #4a3540 52%, #7a8670 100%);
+  transform: translate3d(calc(var(--px) * 4.4%), calc(var(--py) * 4.4%), 0) scale(1.02);
+}
+.hc__me {
+  /* framed head and shoulders */
+  position: absolute; left: 50%; bottom: -34%; height: 142%; width: auto; max-width: none; translate: -50% 0;
+  filter: drop-shadow(0 1.2cqi 1.6cqi rgba(0,0,0,.45));
+  transform: translate3d(calc(var(--px) * 1.6%), calc(var(--py) * 1.6%), 0);
+}
+.hc__wsh {
+  position: absolute; inset: 0; pointer-events: none; mix-blend-mode: soft-light;
+  box-shadow: inset 0 0 5cqi rgba(0,0,0,.5); background: linear-gradient(100deg, rgba(255,236,206,.18), transparent 42%);
+}
+.hc__type {
+  position: absolute; left: 2.4cqi; bottom: 2.4cqi; padding: 1cqi 2.4cqi; border-radius: 99px;
+  background: rgba(17,14,14,.72); -webkit-backdrop-filter: blur(4px); backdrop-filter: blur(4px);
+  font-size: 2.7cqi; font-weight: 600; letter-spacing: .02em; color: #F3E3BE; box-shadow: inset 0 0 0 .25cqi rgba(214,178,110,.45);
+}
+
+.hc__name b { display: block; font-size: 7.8cqi; font-weight: 700; line-height: 1; letter-spacing: -.02em; text-transform: uppercase; }
+
+/* the facts: label on the left, value on the right, a hairline between rows */
+.hc__facts {
+  display: flex; flex-direction: column; margin: 0; border-radius: 2cqi; overflow: hidden;
+  box-shadow: inset 0 0 0 .25cqi rgba(214,178,110,.3); background: rgba(255,255,255,.03);
+}
+.hc__facts > div { display: flex; justify-content: space-between; align-items: baseline; gap: 3cqi; padding: 1.55cqi 2.6cqi; }
+.hc__facts > div + div { box-shadow: inset 0 .25cqi 0 rgba(214,178,110,.16); }
+.hc__facts dt { flex: none; font-family: var(--mono); font-size: 2.15cqi; font-weight: 600; letter-spacing: .12em; text-transform: uppercase; color: rgba(241,234,226,.52); }
+.hc__facts dd { margin: 0; min-width: 0; font-size: 3.05cqi; font-weight: 600; text-align: right; color: #F1EAE2; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.hc__facts a { color: inherit; text-decoration: none; border-bottom: .2cqi solid rgba(214,178,110,.4); transition: color .2s, border-color .2s; }
+.hc__facts a:hover, .hc__facts a:focus-visible { color: #F3E3BE; border-color: #D6B26E; outline: none; }
+
+/* download résumé: a gilt pill */
+.hc__cv {
+  display: flex; align-items: center; justify-content: center; gap: 1.6cqi; height: 8.6cqi; border-radius: 99px;
+  font-size: 3cqi; font-weight: 700; letter-spacing: .02em; color: #1a1616; text-decoration: none;
+  background: linear-gradient(135deg, #f3e2b3 0%, #c9a866 45%, #e6cf95 100%);
+  box-shadow: inset 0 .3cqi 0 rgba(255,250,228,.7), inset 0 -.3cqi 0 rgba(88,62,22,.35), 0 1.2cqi 2.4cqi -1.2cqi rgba(0,0,0,.6);
+  transition: transform .3s var(--e-soft), filter .2s;
+}
+.hc__cv svg { width: 3.6cqi; height: 3.6cqi; }
+.hc__cv:hover, .hc__cv:focus-visible { transform: translateY(-.4cqi); filter: brightness(1.06); outline: none; }
+.hc__cv.is-off {
+  cursor: default; color: rgba(241,234,226,.55); font-weight: 600;
+  background: rgba(255,255,255,.04); box-shadow: inset 0 0 0 .25cqi rgba(214,178,110,.28);
+}
+.hc__cv.is-off:hover { transform: none; filter: none; }
+
+/* social icons */
+.hc__social { display: flex; justify-content: center; gap: 3.2cqi; margin-top: auto; padding-top: 2.2cqi; border-top: .25cqi solid rgba(214,178,110,.22); }
+.hc__social a {
+  display: grid; place-items: center; width: 9.4cqi; height: 9.4cqi; border-radius: 50%;
+  color: #E8D3A4; background: rgba(255,255,255,.04); box-shadow: inset 0 0 0 .25cqi rgba(214,178,110,.38);
+  transition: transform .3s var(--e-soft), color .2s, background .2s, box-shadow .2s;
+}
+.hc__social svg { width: 4.2cqi; height: 4.2cqi; fill: currentColor; }
+.hc__social a:hover, .hc__social a:focus-visible {
+  transform: translateY(-.6cqi); color: #1a1616; outline: none;
+  background: linear-gradient(135deg, #f3e2b3, #c9a866 55%, #e6cf95); box-shadow: 0 1cqi 2cqi -.8cqi rgba(0,0,0,.6);
+}
+
+/* the back */
+.hc__frame--back { justify-content: space-between; }
+.hc__seal {
+  align-self: center; display: grid; place-items: center; width: 30cqi; aspect-ratio: 1; border-radius: 50%;
+  background: conic-gradient(from 20deg, #f3e2b3, #8f6d33, #f6e7bd, #a7843f, #e6cf95, #8f6d33, #f3e2b3);
+  box-shadow: 0 1.4cqi 3cqi -1cqi rgba(0,0,0,.7), inset 0 0 0 1.4cqi rgba(26,22,22,.85), inset 0 0 0 1.8cqi rgba(214,178,110,.6);
+}
+.hc__seal span { font-size: 9cqi; font-weight: 800; letter-spacing: -.04em; color: #1a1616; }
+.hc__list { display: flex; flex-direction: column; gap: 3cqi; }
+.hc__list > span { display: flex; flex-direction: column; gap: .5cqi; }
+.hc__list small { font-family: var(--mono); font-size: 2.2cqi; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; color: #D6B26E; }
+.hc__list b { font-size: 3.6cqi; font-weight: 600; line-height: 1.2; }
+.hc__list em { font-style: normal; font-size: 2.6cqi; color: rgba(241,234,226,.62); }
+
+/* ---------- the light: foil, gilt sheen and glare. Each is a window with an oversized sheet that only moves ---------- */
+.hc__foil, .hc__sheen, .hc__glare { position: absolute; inset: 0; pointer-events: none; overflow: hidden; border-radius: inherit; }
+.hc__foil::before, .hc__sheen::before, .hc__glare::before { content: ''; position: absolute; display: block; }
+/* a narrow holographic band that slides across as the card turns: a shimmer, not a tint */
+.hc__foil { mix-blend-mode: color-dodge; opacity: calc(.08 + var(--lift) * .14); }
+.hc__foil::before {
+  inset: -12% -80%; transform: translate3d(calc(var(--px) * -22%), 0, 0);
+  background: linear-gradient(112deg, transparent 38%, rgba(255,104,170,.4) 45%, rgba(255,214,120,.46) 50%, rgba(120,226,255,.4) 55%, transparent 62%);
+}
+/* the gilt edge catches its own band of light: masked to the frame only */
+.hc__sheen {
+  mix-blend-mode: screen; opacity: calc(.45 + var(--lift) * .4); padding: 2.4cqi;
+  -webkit-mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor; mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+}
+.hc__sheen::before {
+  inset: 0 -100%; transform: translate3d(calc(var(--px) * 26%), 0, 0);
+  background: linear-gradient(100deg, transparent 41%, rgba(255,243,212,1) 49%, rgba(255,224,164,.42) 55%, transparent 62%);
+}
+.hc__glare { mix-blend-mode: soft-light; }
+.hc__glare::before {
+  inset: -50%; transform: translate3d(calc(var(--px) * 23%), calc(var(--py) * 21%), 0);
+  background: radial-gradient(21% 16% at 50% 44%, rgba(255,251,238,.6), rgba(255,248,230,.12) 44%, transparent 72%);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hc, .hc__in { transition: opacity .3s ease; transform: none; }
+  .hc.flip .hc__in { transform: rotateY(180deg); }
+}

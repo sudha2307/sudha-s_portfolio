@@ -1,0 +1,186 @@
+---
+/**
+ * "Hire me": a short questionnaire, one question at a time, sent through Web3Forms
+ * (with an email fallback). Behaviour in scripts/contact.ts.
+ */
+import { site } from '../data/site';
+---
+<div class="modal" id="modal" role="dialog" aria-modal="true" aria-labelledby="mTitle" hidden>
+  <div class="modal__panel">
+    <button class="x-btn" id="mClose" aria-label="Close">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M5 5l14 14M19 5 5 19"/></svg>
+    </button>
+
+    <div id="mForm">
+      <div class="mhead">
+        <p>Hire me</p>
+        <h2 id="mTitle">Tell me what you need built.</h2>
+        <small>Four quick questions. I reply within one business day.</small>
+      </div>
+
+      <form class="mform" id="reqForm" novalidate data-key={site.web3formsKey} data-email={site.email}>
+        <!-- spam trap: people never see or tick this -->
+        <input type="checkbox" name="botcheck" class="mform__hp" tabindex="-1" autocomplete="off" aria-hidden="true" />
+        <div class="qz__top" aria-hidden="true"><span id="qzStep">1 of 4</span><span class="qz__bar"><i id="qzBar"></i></span></div>
+
+        <fieldset class="qz" data-step="1">
+          <legend tabindex="-1">What do you need?</legend>
+          <label class="qc"><input type="radio" name="service" value="Mobile app" /><span>A mobile app (Android / iOS)</span></label>
+          <label class="qc"><input type="radio" name="service" value="Website or web app" /><span>A website or web app</span></label>
+          <label class="qc"><input type="radio" name="service" value="UI/UX design" /><span>UI/UX design for a product</span></label>
+          <label class="qc"><input type="radio" name="service" value="Full-time or contract role" /><span>A full-time or contract role</span></label>
+          <label class="qc qc--q"><input type="radio" name="service" value="Something else" /><span>Something else</span></label>
+        </fieldset>
+
+        <fieldset class="qz" data-step="2" hidden>
+          <legend tabindex="-1">What's your budget?</legend>
+          <div class="cur" role="radiogroup" aria-label="Currency">
+            <label><input type="radio" name="currency" value="INR" /><span>INR ₹</span></label>
+            <label><input type="radio" name="currency" value="USD" /><span>USD $</span></label>
+          </div>
+          <label class="qc"><input type="radio" name="budget" value="0" /><span data-b="0"></span></label>
+          <label class="qc"><input type="radio" name="budget" value="1" /><span data-b="1"></span></label>
+          <label class="qc"><input type="radio" name="budget" value="2" /><span data-b="2"></span></label>
+          <label class="qc"><input type="radio" name="budget" value="3" /><span data-b="3"></span></label>
+          <label class="qc qc--q"><input type="radio" name="budget" value="unsure" /><span>Not sure yet</span></label>
+        </fieldset>
+
+        <fieldset class="qz" data-step="3" hidden>
+          <legend tabindex="-1">When do you want to start?</legend>
+          <label class="qc"><input type="radio" name="timeline" value="As soon as possible" /><span>As soon as possible</span></label>
+          <label class="qc"><input type="radio" name="timeline" value="Within a month" /><span>Within a month</span></label>
+          <label class="qc"><input type="radio" name="timeline" value="In 1 to 3 months" /><span>In 1 to 3 months</span></label>
+          <label class="qc"><input type="radio" name="timeline" value="Just exploring" /><span>Just exploring for now</span></label>
+        </fieldset>
+
+        <fieldset class="qz" data-step="4" hidden>
+          <legend tabindex="-1">Last step: how do I reach you?</legend>
+          <label for="f-name"><span>Name</span><input id="f-name" name="name" type="text" required maxlength="80" placeholder="Your name" autocomplete="name" /></label>
+          <label for="f-email"><span>Email</span><input id="f-email" name="email" type="email" required maxlength="120" placeholder="you@company.com" autocomplete="email" /></label>
+          <label for="f-phone"><span>Phone <em>(optional)</em></span><input id="f-phone" name="phone" type="tel" maxlength="20" pattern="[\d\s\-\+\(\)]{7,20}" placeholder="+91 98765 43210" autocomplete="tel" /></label>
+          <label for="f-project"><span>About the project</span><textarea id="f-project" name="project" rows="4" required minlength="20" maxlength="1500" placeholder="What are you building, and what should it achieve? Links help."></textarea></label>
+        </fieldset>
+
+        <p class="qz__err" id="qzErr" role="alert"></p>
+        <div class="mform__bot">
+          <button type="button" class="qz__back" id="mBack" hidden>Back</button>
+          <small id="mReply">Or write to <a href={`mailto:${site.email}`}>{site.email}</a></small>
+          <button type="submit" class="pill pill--dark pill--arrow" id="mSend">
+            <span class="pill__in"><span id="mSendLbl">Next</span>
+              <span class="pill__badge"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
+            </span>
+          </button>
+        </div>
+      </form>
+    </div>
+
+    <div class="msuccess" id="mSuccess" role="status" aria-live="polite" hidden>
+      <div class="msuccess__badge" aria-hidden="true"><svg viewBox="0 0 48 48" fill="currentColor"><path d="M24 2c2.2 13.8 7.9 19.6 22 22-14.1 2.4-19.8 8.2-22 22-2.2-13.8-7.9-19.6-22-22 14.1-2.4 19.8-8.2 22-22Z"/></svg></div>
+      <h2 id="mOkT" tabindex="-1">Message sent</h2>
+      <p id="mOkP"></p>
+      <p class="msuccess__alt" id="mOkAlt" hidden>Email app didn't open? Write to <a href={`mailto:${site.email}`}>{site.email}</a> or call <a href={site.phoneHref}>{site.phone}</a>.</p>
+      <button class="pill pill--dark" id="mDone"><span class="pill__in">Close</span></button>
+    </div>
+  </div>
+</div>
+
+<style>
+  .modal {
+    position: fixed; inset: 0; z-index: 110; display: flex; align-items: flex-end; justify-content: center; padding: 1rem;
+    background: var(--scrim); -webkit-backdrop-filter: blur(16px); backdrop-filter: blur(16px);
+    opacity: 0; transition: opacity .4s var(--e-spring);
+  }
+  @media (min-width: 640px) { .modal { align-items: center; } }
+  .modal.open { opacity: 1; }
+  .modal__panel {
+    position: relative; width: 100%; max-width: 32rem; max-height: calc(100dvh - 2rem); overflow: auto; overscroll-behavior: contain;
+    border-radius: var(--radius-card); background: var(--panel); padding: 1.5rem;
+    box-shadow: 0 0 0 1px var(--line), 0 25px 50px -12px rgba(0,0,0,.25);
+    transform: translateY(28px); opacity: 0; transition: transform .55s var(--e-spring), opacity .45s var(--e-spring);
+  }
+  .modal.open .modal__panel { transform: none; opacity: 1; }
+  @media (min-width: 640px) { .modal__panel { padding: 2rem; } }
+
+  .x-btn {
+    position: absolute; right: 1rem; top: 1rem; width: 2.25rem; height: 2.25rem; display: grid; place-items: center; border-radius: 9999px;
+    background: var(--surface); color: rgba(var(--fg-rgb), .6); font-size: .9rem; transition: background .2s, color .2s;
+  }
+  .x-btn:hover { background: var(--surface-2); color: var(--foreground); }
+
+  .mhead { margin-bottom: 1.5rem; display: flex; flex-direction: column; gap: .375rem; padding-right: 2.5rem; }
+  .mhead p { display: inline-flex; align-items: center; gap: .5rem; font-size: .875rem; font-weight: 500; color: rgba(var(--fg-rgb), .6); }
+  .mhead p::before { content: ''; width: .375rem; height: .375rem; border-radius: 9999px; background: var(--accent); }
+  .mhead h2, .msuccess h2 { font-size: 1.5rem; font-weight: 600; letter-spacing: -.01em; text-wrap: balance; outline: none; }
+  @media (min-width: 640px) { .mhead h2 { font-size: 1.875rem; } }
+  .mhead small { font-size: .8125rem; color: rgba(var(--fg-rgb), .62); }
+
+  .mform { display: flex; flex-direction: column; gap: 1rem; }
+  .mform label { display: flex; flex-direction: column; gap: .4rem; }
+  .mform label > span { font-size: .75rem; font-weight: 500; text-transform: uppercase; letter-spacing: .025em; color: rgba(var(--fg-rgb), .5); }
+  .mform label > span em { font-style: normal; text-transform: none; letter-spacing: 0; opacity: .75; }
+  .mform input:not([type='radio']):not([type='checkbox']), .mform textarea {
+    width: 100%; border: 1px solid var(--line); background: var(--field); border-radius: var(--radius-control); padding: .75rem 1rem;
+    font: inherit; font-size: .9375rem; color: var(--foreground); outline: none; transition: border-color .2s, background .2s;
+  }
+  .mform textarea { resize: none; }
+  .mform input:focus, .mform textarea:focus { border-color: rgba(var(--fg-rgb), .3); background: var(--panel); }
+  .mform__hp { position: absolute !important; left: -9999px !important; width: 1px; height: 1px; opacity: 0; }
+  .mform__bot { margin-top: .5rem; display: flex; align-items: center; justify-content: space-between; gap: 1rem; }
+  .mform__bot small { font-size: .75rem; color: rgba(var(--fg-rgb), .5); }
+  .mform__bot small a { color: var(--foreground); text-decoration: underline; text-underline-offset: .2em; }
+  #mBack:not([hidden]) + small { display: none; }
+  #mSend:disabled { opacity: .6; cursor: progress; }
+
+  /* the questionnaire */
+  .qz__top { display: flex; align-items: center; gap: .75rem; font-size: .75rem; font-weight: 600; color: rgba(var(--fg-rgb), .55); font-variant-numeric: tabular-nums; }
+  .qz__bar { flex: 1; height: .25rem; border-radius: 99px; background: var(--line); overflow: hidden; }
+  .qz__bar i { display: block; height: 100%; width: 25%; background: var(--foreground); border-radius: inherit; transition: width .45s var(--e-spring); }
+  .qz { border: 0; margin: 0; padding: 0; min-width: 0; display: flex; flex-direction: column; gap: .5rem; }
+  .qz[hidden] { display: none; }
+  .qz legend { padding: 0; margin-bottom: .75rem; font-size: 1.125rem; font-weight: 600; letter-spacing: -.01em; outline: none; }
+  .mform label.qc {
+    position: relative; flex-direction: row; align-items: center; gap: .75rem; min-height: 3rem; padding: .7rem 1rem;
+    border: 1px solid var(--line); border-radius: var(--radius-control); background: var(--field); cursor: pointer;
+    transition: border-color .2s, background .2s, box-shadow .2s;
+  }
+  .mform label.qc:hover { border-color: rgba(var(--fg-rgb), .3); }
+  .mform label.qc > span { font-size: .9375rem; font-weight: 500; text-transform: none; letter-spacing: 0; color: var(--foreground); }
+  .mform label.qc::before {
+    content: ''; flex: none; width: 1.125rem; height: 1.125rem; border-radius: 50%;
+    border: 1.5px solid rgba(var(--fg-rgb), .45); transition: border .2s;
+  }
+  .mform label.qc input { position: absolute; opacity: 0; width: 1px; height: 1px; pointer-events: none; }
+  .mform label.qc:has(input:checked) { border-color: var(--foreground); background: var(--panel); box-shadow: 0 0 0 1px var(--foreground); }
+  .mform label.qc:has(input:checked)::before { border: 5px solid var(--foreground); }
+  .mform label.qc:has(input:focus-visible) { outline: 2px solid var(--accent); outline-offset: 2px; }
+  .mform label.qc--q > span { color: rgba(var(--fg-rgb), .7); font-weight: 400; }
+  .cur { display: flex; gap: .25rem; align-self: flex-start; padding: .25rem; margin-bottom: .25rem; border-radius: 99px; background: var(--surface); }
+  .mform .cur label { position: relative; flex-direction: row; gap: 0; }
+  .mform .cur input { position: absolute; opacity: 0; width: 1px; height: 1px; pointer-events: none; }
+  .mform .cur span {
+    display: inline-flex; align-items: center; min-height: 2.25rem; padding: 0 .9rem; border-radius: 99px; font-size: .8125rem; font-weight: 600;
+    text-transform: none; letter-spacing: 0; color: rgba(var(--fg-rgb), .62); cursor: pointer; transition: background .2s, color .2s;
+  }
+  .mform .cur input:checked + span { background: var(--panel); color: var(--foreground); box-shadow: 0 1px 3px rgba(0,0,0,.12); }
+  .mform .cur input:focus-visible + span { outline: 2px solid var(--accent); outline-offset: 1px; }
+  .qz__err { margin: 0; font-size: .8125rem; font-weight: 500; color: #B3412F; }
+  .qz__err:empty { display: none; }
+  :global(html[data-mode='dark']) .qz__err { color: #F08A78; }
+  .qz__back {
+    min-height: 2.75rem; padding: 0 1.1rem; border-radius: 99px; border: 1px solid var(--line); font-size: .875rem; font-weight: 600;
+    color: var(--foreground); transition: background .2s;
+  }
+  .qz__back:hover { background: var(--surface); }
+  .qz__back[hidden] { display: none; }
+
+  /* done */
+  .msuccess { display: flex; flex-direction: column; align-items: center; text-align: center; gap: 1rem; padding-block: 2rem; }
+  .msuccess[hidden] { display: none; }
+  .msuccess__badge { width: 3.5rem; height: 3.5rem; display: grid; place-items: center; border-radius: 9999px; background: var(--ink); color: var(--accent-from); font-size: 1.5rem; }
+  :global(html[data-mode='dark']) .msuccess__badge { background: var(--foreground); color: var(--background); }
+  .msuccess p { max-width: 34ch; font-size: .875rem; color: rgba(var(--fg-rgb), .72); }
+  .msuccess__alt { font-size: .8125rem !important; }
+  .msuccess__alt a { color: var(--foreground); text-decoration: underline; text-underline-offset: .2em; }
+
+  @media (prefers-reduced-motion: reduce) { .modal, .modal__panel { transition: none; } }
+</style>

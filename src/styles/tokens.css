@@ -1,0 +1,108 @@
+@font-face {
+  font-family: 'Onest';
+  src: url('/fonts/onest-latin.woff2') format('woff2');
+  font-weight: 100 900;
+  font-style: normal;
+  font-display: swap;
+}
+
+:root {
+  --background: #E8E4E0;
+  --foreground: #1A1818;
+  --ink: #1A1818;
+  --muted: #857878;
+  --subtle: #B5A8A8;
+  --line: #D5CDCA;
+  --surface: #DED8D4;
+  --surface-2: #D3CBC8;
+  --accent: #6B5C5C;
+  --accent-from: #C4B0B0;
+  --accent-to: #6B5C5C;
+  --hero-from: #EEEAE6;
+  --hero-mid: #E8E4E0;
+  --hero-to: #D8CDCA;
+  --radius-pill: 9999px;
+  --radius-card: 2rem;
+  --radius-card-sm: 1.25rem;
+  --radius-control: .875rem;
+  --text-watermark: 13rem;
+  --container-shell: 88rem;
+  --font: 'Onest', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --mono: ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
+  --e-line: cubic-bezier(.215, .61, .355, 1);
+  --e-spring: cubic-bezier(.22, 1, .36, 1);
+  --e-soft: cubic-bezier(.16, 1, .3, 1);
+  --e-snap: cubic-bezier(.2, .8, .2, 1);
+  --bar-h: 3.5rem;
+  --gut-lg: 5.5rem;
+  --fg-rgb: 26, 24, 24;
+  --chip-bg: #F2EEEB80;
+  --chip-bg-h: #F2EEEBD9;
+  --chip-line: #C4B0B073;
+  --btn-bg: #1A1818;
+  --btn-fg: #E8E4E0;
+  --btn-badge-bg: #E8E4E0;
+  --btn-badge-fg: #1A1818;
+  --outline-h: #C4B0B02E;
+  --vig: #F0ECE859;
+  --panel: #F0ECE9;
+  --field: #C4B0B01F;
+  --scrim: #1A18184D;
+  --cord-shadow: .2;
+  --wall: #DAD4CF;
+  --wall-hi: #E4DFDB;
+  --floor: #C2AE98;
+  --floor-2: #A8937E;
+  --casing: #F2EFEC;
+  --base: #EAE6E2;
+  --paint: #1A1818;
+  /* the doors' room: lamp glow on the wall, light spilling from behind the doors */
+  --lamp: rgba(255, 250, 242, .9);
+  --spill: 255, 196, 128;
+  --glow: 255, 226, 180;
+  --room: #FBFAF8;
+  --room-sh: rgba(26, 24, 24, .1);
+  --rim: rgba(255, 255, 255, .95);
+  --lift: rgba(26, 24, 24, .3);
+  color-scheme: light;
+}
+
+/* dark mode: charcoal, a step above pure black */
+html[data-mode='dark'] {
+  --background: #1A1818;
+  --foreground: #E8E4E0;
+  --fg-rgb: 232, 228, 224;
+  --line: rgba(196, 176, 176, .16);
+  --surface: #252121;
+  --surface-2: #302A2A;
+  --chip-bg: rgba(196, 176, 176, .06);
+  --chip-bg-h: rgba(196, 176, 176, .12);
+  --chip-line: rgba(196, 176, 176, .16);
+  --btn-bg: #E8E4E0;
+  --btn-fg: #1A1818;
+  --btn-badge-bg: #1A1818;
+  --btn-badge-fg: #E8E4E0;
+  --outline-h: rgba(196, 176, 176, .08);
+  --vig: rgba(0, 0, 0, .22);
+  --panel: #221F1F;
+  --field: rgba(196, 176, 176, .06);
+  --scrim: rgba(0, 0, 0, .55);
+  --cord-shadow: .55;
+  --hero-from: #2A2525;
+  --hero-mid: #1F1C1C;
+  --hero-to: #141212;
+  --wall: #1F1C1C;
+  --wall-hi: #262222;
+  --floor: #2B221C;
+  --floor-2: #1A1410;
+  --casing: #3A3434;
+  --base: #2F2A2A;
+  --paint: #E8E4E0;
+  --lamp: rgba(232, 214, 210, .06);
+  --glow: 255, 214, 160;
+  --room: #050505;
+  --room-sh: rgba(0, 0, 0, .85);
+  --rim: rgba(214, 196, 196, .22);
+  --lift: rgba(0, 0, 0, .7);
+  color-scheme: dark;
+}

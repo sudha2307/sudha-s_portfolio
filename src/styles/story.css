@@ -1,0 +1,161 @@
+/* ============ My story: a timeline you scroll through naturally; the year and title stay beside it ============ */
+
+.story {
+  position: relative; z-index: 1; padding-bottom: 4rem;
+  border-top: 1px solid rgba(26,24,24,.1); box-shadow: inset 0 1.75rem 2.25rem -1.75rem rgba(26,24,24,.14);
+  /* paper: a very fine diagonal weave over warm white */
+  background-image:
+    repeating-linear-gradient(42deg, rgba(26,24,24,.022) 0 1px, transparent 1px 12px),
+    linear-gradient(176deg, #FBF9F7 0%, #F7F4F1 54%, #F3EFEB 100%);
+}
+html[data-mode='dark'] .story {
+  border-top-color: rgba(232,228,224,.08); box-shadow: inset 0 1.75rem 2.25rem -1.75rem rgba(0,0,0,.6);
+  background-color: #171515;
+  background-image: radial-gradient(rgba(232,228,224,.055) 1px, transparent 1.4px);
+  background-size: 1.6rem 1.6rem;
+}
+
+/* a soft light in the colour of each chapter's work, bleeding in from the edges */
+.story__amb {
+  position: sticky; top: 0; z-index: 0; display: block; height: 100svh; margin-bottom: -100svh;
+  pointer-events: none; overflow: hidden; --aa: 2.3; --p1: 0% 14%; --p2: 100% 86%;
+}
+html[data-mode='dark'] .story__amb { --aa: 1.1; --p1: 24% 44%; --p2: 80% 74%; }
+/* light mode keeps the middle as clean paper, so the words are always read on near-white */
+.story__amb::after {
+  content: ''; position: absolute; inset: 0; pointer-events: none;
+  background: radial-gradient(54% 66% at 50% 50%, rgba(252,250,248,.9) 0%, rgba(252,250,248,.66) 46%, transparent 80%);
+}
+html[data-mode='dark'] .story__amb::after { display: none; }
+.story__amb i {
+  position: absolute; inset: -8%; opacity: 0; transition: opacity 1.2s ease;
+  background:
+    radial-gradient(46% 54% at var(--p1), rgba(var(--c1), calc(.34 * var(--aa))), transparent 74%),
+    radial-gradient(42% 48% at var(--p2), rgba(var(--c2), calc(.26 * var(--aa))), transparent 74%);
+  animation: ambDrift 24s ease-in-out infinite alternate; animation-play-state: paused;
+}
+/* the doors' colours, chapter by chapter */
+.story__amb i:nth-child(1) { --c1: 226,122,58;  --c2: 92,132,202; }   /* Software Developer: everything at once, warm */
+.story__amb i:nth-child(2) { --c1: 92,132,202;  --c2: 132,174,104; }  /* Web Developer Intern: web (navy) */
+.story__amb i:nth-child(3) { --c1: 178,106,148; --c2: 92,132,202; }   /* Flutter Developer Intern: mobile (plum) */
+.story__amb i:nth-child(4) { --c1: 226,178,70;  --c2: 178,142,132; }  /* the degree: gold */
+html[data-mode='dark'] .story__amb i:nth-child(1) { --c1: 164,85,44;  --c2: 60,82,120; }
+html[data-mode='dark'] .story__amb i:nth-child(2) { --c1: 60,82,120;  --c2: 122,134,112; }
+html[data-mode='dark'] .story__amb i:nth-child(3) { --c1: 120,70,96;  --c2: 60,82,120; }
+html[data-mode='dark'] .story__amb i:nth-child(4) { --c1: 214,178,110; --c2: 107,92,92; }
+.story[data-ch='0'] .story__amb i:nth-child(1),
+.story[data-ch='1'] .story__amb i:nth-child(2),
+.story[data-ch='2'] .story__amb i:nth-child(3),
+.story[data-ch='3'] .story__amb i:nth-child(4) { opacity: 1; animation-play-state: running; }
+
+/* ---------- the stage: pinned clock on the left, chapters on the right ---------- */
+.story__stage {
+  position: relative; z-index: 1; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr);
+  gap: 3.5rem; align-items: start; padding-top: 7rem;
+}
+.story__clock {
+  position: sticky; top: 0; height: 100svh; display: flex; flex-direction: column; justify-content: center;
+  align-items: flex-start; margin-top: -7rem; padding-top: 3rem;
+}
+.story__bg {
+  position: absolute; left: -40%; top: 0; height: 100%; width: 180%; z-index: -1; pointer-events: none;
+  -webkit-mask: radial-gradient(closest-side, #000 55%, transparent); mask: radial-gradient(closest-side, #000 55%, transparent);
+}
+.story__h { margin-top: .6rem; font-size: 2.4rem; font-weight: 700; line-height: .98; letter-spacing: -.035em; }
+@media (min-width: 1024px) { .story__h { font-size: 3.4rem; } }
+
+/* the year: four odometer wheels */
+.story__yr {
+  display: flex; margin: 1.5rem 0 0 -.04em; font-size: clamp(5.5rem, 11.5vw, 11.5rem); font-weight: 700;
+  line-height: 1; letter-spacing: -.06em; font-variant-numeric: tabular-nums; color: var(--foreground);
+}
+.dg { display: block; height: 1em; overflow: hidden; padding-right: .02em; }
+.dg__c { display: flex; flex-direction: column; transform: translateY(calc(var(--d, 0) * -1em)); transition: transform .9s cubic-bezier(.65,0,.2,1); }
+.dg:nth-child(2) .dg__c { transition-delay: .04s; }
+.dg:nth-child(3) .dg__c { transition-delay: .08s; }
+.dg:nth-child(4) .dg__c { transition-delay: .12s; }
+.dg__c i { display: block; height: 1em; font-style: normal; text-align: center; }
+
+.story__when {
+  margin-top: .9rem; font-family: var(--mono); font-size: .8125rem; font-weight: 600; letter-spacing: .12em;
+  text-transform: uppercase; color: #5C4242;
+}
+html[data-mode='dark'] .story__when { color: #D9C6C6; }
+.story__meter {
+  display: flex; align-items: center; gap: .6rem; margin-top: 1.5rem; width: 100%;
+  font-size: .875rem; font-weight: 600; color: var(--foreground); font-variant-numeric: tabular-nums;
+}
+.story__of { color: rgba(var(--fg-rgb), .55); }
+.story__rw { width: 1.25rem; height: 1.25rem; color: rgba(var(--fg-rgb), .6); transform: rotate(calc(var(--p, 0) * -720deg)); }
+.story__bar { position: relative; flex: 0 1 11rem; height: 2px; margin-left: .6rem; border-radius: 2px; background: rgba(var(--fg-rgb), .12); overflow: hidden; }
+.story__bar b { position: absolute; inset: 0; background: var(--foreground); transform-origin: 0 50%; transform: scaleX(var(--p, 0)); }
+
+/* ---------- the chapters, with the line beside them ---------- */
+.story__line { position: relative; padding-top: 24vh; padding-bottom: 4vh; }
+.story__list { position: relative; padding: 0 0 0 2.75rem; }
+.story__rail {
+  position: absolute; left: .45rem; top: var(--r0, 0); height: var(--rh, 0); width: 2px; border-radius: 2px;
+  background: rgba(var(--fg-rgb), .14);
+}
+/* the travelled stretch of line, drawn in a track that stops exactly at the line's ends */
+.story__ttrack {
+  position: absolute; left: calc(.45rem + 1px - 1.25rem); width: 2.5rem; top: var(--r0, 0); height: var(--rh, 0);
+  overflow: clip; pointer-events: none; z-index: 1;
+}
+.story__tail { position: sticky; display: block; top: 50svh; width: 2px; height: 0; margin: 0 auto; }
+.story__tail::before { content: ''; position: absolute; left: 0; bottom: 0; width: 2px; height: 300vh; background: var(--foreground); }
+/* the dot rides the line on the browser's own scrolling (sticky), so it never shakes; it stops at the ends */
+.story__dtrack {
+  position: absolute; left: calc(.45rem + 1px - 1.25rem); width: 2.5rem;
+  top: calc(var(--r0, 0px) - 1rem); height: calc(var(--rh, 0px) + 2rem); padding: .45rem 0; z-index: 2; pointer-events: none;
+}
+.story__dot {
+  position: sticky; display: block; top: calc(50svh - .55rem); margin: 0 auto; width: 1.1rem; height: 1.1rem; border-radius: 50%; z-index: 2;
+  background: var(--foreground); box-shadow: 0 0 0 .4rem rgba(var(--fg-rgb), .08); transition: background .4s, box-shadow .4s;
+}
+.story.is-now .story__dot { background: #7FB069; box-shadow: 0 0 0 .45rem rgba(127,176,105,.18); }
+
+.ch { position: relative; padding: 3rem 0; opacity: .52; transition: opacity .45s ease; }
+.ch.on { opacity: 1; }
+.ch__date {
+  font-family: var(--mono); font-size: .75rem; font-weight: 600; letter-spacing: .12em; text-transform: uppercase;
+  color: rgba(var(--fg-rgb), .78); margin-bottom: .7rem;
+}
+.ch--now .ch__date::after {
+  content: 'Now'; margin-left: .7rem; padding: .2rem .5rem; border-radius: 99px; font-size: .625rem; letter-spacing: .1em;
+  color: #3f6b2c; background: rgba(127,176,105,.2);
+}
+html[data-mode='dark'] .ch--now .ch__date::after { color: #a8d494; }
+.ch__t { font-size: 1.9rem; font-weight: 600; line-height: 1.08; letter-spacing: -.02em; margin-bottom: .35rem; }
+.ch__org { font-size: 1.0625rem; font-weight: 500; color: rgba(var(--fg-rgb), .82); margin-bottom: 1rem; }
+.ch__b { display: flex; flex-direction: column; gap: .55rem; max-width: 46ch; }
+.ch__b li { position: relative; padding-left: 1.1rem; font-size: 1rem; line-height: 1.55; color: rgba(var(--fg-rgb), .88); }
+.ch__b li::before { content: ''; position: absolute; left: 0; top: .72em; width: .45rem; height: 1.5px; background: rgba(var(--fg-rgb), .45); }
+@media (min-width: 1280px) { .ch__t { font-size: 2.15rem; } }
+
+/* ---------- phones: title and year pin to the top, the chapters scroll under them ---------- */
+@media (max-width: 767.98px) {
+  .story__stage { grid-template-columns: 1fr; gap: 0; padding-top: 0; }
+  .story__clock {
+    top: 0; height: auto; margin: 0 -1.25rem; padding: calc(4.4rem + 1rem) 1.25rem .9rem; z-index: 3; justify-content: flex-start;
+    background: #F6F3F0; border-bottom: 1px solid rgba(26,24,24,.1); box-shadow: 0 10px 16px -12px rgba(26,24,24,.25);
+  }
+  html[data-mode='dark'] .story__clock { background: #171515; border-bottom-color: rgba(232,228,224,.08); box-shadow: 0 10px 16px -12px rgba(0,0,0,.7); }
+  .story__bg, .story__clock .eyebrow { display: none; }
+  .story__h { margin-top: 0; font-size: 1.6rem; }
+  .story__yr { margin-top: .35rem; font-size: clamp(3.4rem, 17vw, 4.5rem); }
+  .story__when { margin-top: .25rem; font-size: .6875rem; }
+  .story__meter { margin-top: .5rem; font-size: .8125rem; }
+  .story__line { padding-top: 1rem; padding-bottom: 6vh; }
+  .story__list { padding-left: 2.1rem; }
+  .ch { padding: 1.75rem 0; }
+  .ch__t { font-size: 1.45rem; }
+  .ch__org { font-size: .9375rem; margin-bottom: .6rem; }
+  .ch__b li { font-size: .9375rem; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ch { opacity: 1; }
+  .dg__c { transition: none; }
+  .story__bg { display: none; }
+  .story__amb i { animation: none; transition: none; }
+}

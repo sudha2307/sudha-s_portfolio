@@ -1,0 +1,94 @@
+---
+import '../styles/tokens.css';
+import '../styles/base.css';
+import Header from '../components/Header.astro';
+import Footer from '../components/Footer.astro';
+import PullCord from '../components/PullCord.astro';
+import ContactModal from '../components/ContactModal.astro';
+import Cursor from '../components/Cursor.astro';
+import { site } from '../data/site';
+
+interface Props { title?: string; description?: string; current?: string; bodyClass?: string; noindex?: boolean }
+const { title, description = site.description, current, bodyClass, noindex = false } = Astro.props;
+const fullTitle = title ? `${title} — ${site.name}` : `${site.name} — ${site.role}`;
+const origin = Astro.site ?? new URL(site.url);
+const canonical = new URL(Astro.url.pathname, origin).href;
+const ogImage = new URL('/og.jpg', origin).href;
+
+/* who this site is about, for search engines */
+const person = {
+  '@context': 'https://schema.org',
+  '@type': 'Person',
+  name: site.name,
+  jobTitle: site.role,
+  url: origin.href,
+  image: ogImage,
+  email: `mailto:${site.email}`,
+  telephone: site.phone.replace(/\s/g, ''),
+  address: { '@type': 'PostalAddress', addressLocality: 'Chennai', addressRegion: 'Tamil Nadu', addressCountry: 'IN' },
+  worksFor: { '@type': 'Organization', name: 'FuelDigi Marketing Pvt Ltd' },
+  alumniOf: { '@type': 'CollegeOrUniversity', name: 'Sadakathullah Appa College' },
+  knowsAbout: ['React Native', 'Expo', 'Flutter', 'React', 'Next.js', 'Node.js', 'Express', 'MongoDB', 'TypeScript', 'UI/UX design', 'Figma'],
+  sameAs: [site.socials.linkedin, site.socials.github, site.socials.instagram],
+};
+---
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>{fullTitle}</title>
+    <meta name="description" content={description} />
+    <meta name="theme-color" content="#E8E4E0" />
+    <link rel="canonical" href={canonical} />
+    {noindex && <meta name="robots" content="noindex" />}
+    <meta name="author" content={site.name} />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="icon" href="/favicon-32.png" sizes="32x32" type="image/png" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <link rel="manifest" href="/site.webmanifest" />
+    <link rel="sitemap" href="/sitemap-index.xml" />
+    <link rel="preload" href="/fonts/onest-latin.woff2" as="font" type="font/woff2" crossorigin />
+    <!-- link previews (WhatsApp, LinkedIn, X, Slack…) -->
+    <meta property="og:site_name" content={site.name} />
+    <meta property="og:title" content={fullTitle} />
+    <meta property="og:description" content={description} />
+    <meta property="og:type" content="website" />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:image" content={ogImage} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content={`${site.name}, ${site.role}`} />
+    <meta property="og:locale" content="en_IN" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={fullTitle} />
+    <meta name="twitter:description" content={description} />
+    <meta name="twitter:image" content={ogImage} />
+    <script type="application/ld+json" set:html={JSON.stringify(person)} />
+    <!-- before first paint: saved light/dark mode, and whether this page is a room shown inside the home page -->
+    <script is:inline>
+      document.documentElement.classList.add('js');
+      if (/[?&]embed\b/.test(location.search)) document.documentElement.classList.add('embed');
+      try {
+        if (localStorage.getItem('sm-mode') === 'dark') {
+          document.documentElement.dataset.mode = 'dark';
+          document.querySelector('meta[name=theme-color]')?.setAttribute('content', '#1A1818');
+        }
+      } catch (e) {}
+    </script>
+  </head>
+  <body class={bodyClass}>
+    <slot name="before" />
+    <Header current={current} />
+    <PullCord />
+    <main id="main">
+      <slot />
+    </main>
+    <Footer />
+    <ContactModal />
+    <Cursor />
+    <script>
+      import '../scripts/main.ts';
+    </script>
+  </body>
+</html>

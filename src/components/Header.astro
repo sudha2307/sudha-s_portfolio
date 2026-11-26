@@ -1,0 +1,186 @@
+---
+import { nav, site } from '../data/site';
+
+interface Props { current?: string }
+const { current = 'home' } = Astro.props;
+
+const attrs = (item: (typeof nav)[number]) =>
+  'go' in item ? { 'data-go': item.go } : 'door' in item ? { 'data-door': item.door } : { 'data-contact': '' };
+const isCurrent = (item: (typeof nav)[number]) =>
+  ('go' in item && item.go === current) ||
+  ('door' in item && ['web-developer', 'mobile-app-developer', 'ui-ux-designer'][item.door] === current);
+---
+<a class="skip" href="#main">Skip to content</a>
+
+<header class="hdr rv" id="hdr">
+  <div class="shell hdr__in">
+    <nav aria-label="Primary">
+      <ul class="nav">
+        {nav.map((item) => (
+          <li>
+            <button {...attrs(item)} aria-current={isCurrent(item) ? 'page' : undefined}>
+              <span data-h="y 0 -2|o .8 1" data-hs="320 22" data-ht="button">{item.label}</span>
+            </button>
+          </li>
+        ))}
+      </ul>
+    </nav>
+
+    <div class="hdr__right">
+      <!-- today's visitors (counted by /api/visitors) and the résumé -->
+      <div class="chip clock" id="hdrClock" aria-live="polite">
+        <i class="clock__pulse" aria-hidden="true"></i>
+        <span class="clock__lbl">Today's visitors</span>
+        <b class="clock__count tnum" data-visits>—</b>
+        <span class="clock__sep" aria-hidden="true">•</span>
+        <a class="clock__cv" href={site.resume} download="Sudhakar-M-Resume.pdf" aria-label="Download résumé (PDF)">
+          <span class="clock__cvw">Resume</span>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg>
+        </a>
+      </div>
+
+
+      <button class="chip menu-btn" id="menuBtn" aria-haspopup="dialog" aria-controls="navm" aria-label="Menu">
+        <span data-h="s 1 1.05" data-hs="320 18" data-ht=".menu-btn">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 8h16M4 16h16"/></svg>
+          <span class="word">Menu</span>
+        </span>
+      </button>
+    </div>
+  </div>
+</header>
+
+<!-- full-screen menu for phones and tablets -->
+<div class="navm" id="navm" role="dialog" aria-modal="true" aria-label="Menu" hidden>
+  <div class="shell navm__top">
+    <span class="brand">{site.name}</span>
+    <button class="navm__close" id="navmClose" aria-label="Close menu">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>
+    </button>
+  </div>
+  <nav class="shell navm__nav" aria-label="Menu">
+    <ul>
+      {nav.map((item, i) => (
+        <li>
+          <button class="navm__item" {...attrs(item)} style={`--d:${80 + i * 45}ms`}>
+            <small>{String(i + 1).padStart(2, '0')}</small><span>{item.label}</span>
+          </button>
+        </li>
+      ))}
+    </ul>
+  </nav>
+  <div class="shell navm__bot">
+    <a href={`mailto:${site.email}`}>{site.email}</a>
+    <a href={site.phoneHref}>{site.phone}</a>
+    <span>{site.reach}</span>
+  </div>
+</div>
+
+<style>
+  .hdr {
+    position: fixed; inset-inline: 0; top: 0; z-index: 50;
+    transition: background .35s ease, box-shadow .35s ease, opacity .35s ease, translate .45s var(--e-soft);
+    --from: translateY(-14px); --d: 150ms; --ease: var(--e-spring);
+  }
+  .hdr.stuck { background: var(--background); box-shadow: 0 1px 0 rgba(var(--fg-rgb), .08); }
+  .hdr.stuck .hdr__in { padding-block: .85rem; }
+  .hdr.away { opacity: 0; translate: 0 -100%; pointer-events: none; }
+  .hdr__in {
+    transition: padding .35s ease; display: flex; align-items: center;
+    justify-content: space-between; gap: 1.5rem; padding-block: 1.25rem;
+  }
+  @media (min-width: 640px) { .hdr__in { padding-block: 1.5rem; } }
+
+  nav { flex: 1; min-width: 0; }
+  .nav { display: none; }
+  .nav button { display: block; }
+  .nav button > span { display: inline-flex; align-items: center; gap: .25rem; opacity: .8; transition: opacity .2s; }
+  .nav button[aria-current='page'] > span { opacity: 1; font-weight: 500; }
+  @media (min-width: 1200px) {
+    .nav { display: flex; gap: 1.4rem; font-size: 1rem; white-space: nowrap; }
+    .menu-btn { display: none; }
+  }
+
+  .hdr__right { display: flex; align-items: center; gap: .75rem; }
+  @media (max-width: 1199.98px) {
+    .hdr nav { display: none; }
+    .hdr__right { flex: 1; justify-content: space-between; }
+    .menu-btn { order: -1; }
+  }
+
+  .clock {
+    display: flex; flex: none; white-space: nowrap; align-items: center; gap: 1rem;
+    padding: .6rem 1.4rem .6rem 1.25rem; font-size: .875rem; color: rgba(var(--fg-rgb), .7);
+  }
+  .clock__lbl { color: rgba(var(--fg-rgb), .66); }
+  .clock__sep { color: rgba(var(--fg-rgb), .3); }
+  .clock__cv {
+    display: inline-flex; align-items: center; gap: .45rem; margin: -.3rem -.6rem -.3rem .15rem; padding: .3rem .7rem; border-radius: 999px;
+    font-weight: 600; color: var(--foreground); transition: background .2s;
+  }
+  .clock__cv svg { width: .95rem; height: .95rem; transition: transform .3s var(--e-soft); }
+  .clock__cv:hover { background: rgba(var(--fg-rgb), .07); }
+  .clock__cv:hover svg { transform: translateY(2px); }
+  .clock__cv:focus-visible { outline: 2px solid var(--foreground); outline-offset: 2px; }
+  .clock__count { min-width: 1.4rem; font-weight: 600; color: var(--foreground); }
+  /* a small live light */
+  .clock__pulse {
+    position: relative; width: .45rem; height: .45rem; border-radius: 50%; background: #5FA052; flex: none;
+    box-shadow: 0 0 0 0 rgba(95,160,82,.55); animation: visPulse 2.2s ease-out infinite;
+  }
+  @keyframes visPulse { 70% { box-shadow: 0 0 0 .45rem rgba(95,160,82,0); } 100% { box-shadow: 0 0 0 0 rgba(95,160,82,0); } }
+  .clock__count.bump { animation: visBump .45s var(--e-spring); }
+  @keyframes visBump { 40% { transform: translateY(-.15rem); color: #5FA052; } }
+  @media (max-width: 767.98px) {
+    .clock { gap: .65rem; padding: .55rem 1rem; font-size: .8125rem; }
+    .clock__cvw { display: none; } /* phones: just the download icon */
+    .clock__cv { padding: .3rem .4rem; }
+    .clock__count { min-width: 0; }
+  }
+
+  .menu-btn:hover { background: var(--chip-bg-h); }
+
+  .menu-btn { min-height: 44px; min-width: 44px; transition: background .25s; }
+  .menu-btn > span {
+    display: flex; align-items: center; gap: .5rem; padding: .6rem 1.1rem;
+    font-size: .875rem; font-weight: 500; text-transform: uppercase; letter-spacing: .05em;
+  }
+  .menu-btn svg { font-size: 1rem; }
+  .menu-btn .word { display: none; }
+  @media (min-width: 640px) { .menu-btn .word { display: inline; } }
+
+  /* menu overlay */
+  .navm {
+    position: fixed; inset: 0; z-index: 115; display: flex; flex-direction: column;
+    background: var(--ink); color: #fff; opacity: 0; transition: opacity .45s var(--e-spring);
+  }
+  :global(html[data-mode='dark']) .navm { background: #0F0E0E; }
+  .navm.open { opacity: 1; }
+  .navm__top { display: flex; align-items: center; justify-content: space-between; padding-block: 1.25rem; }
+  @media (min-width: 640px) { .navm__top { padding-block: 1.5rem; } }
+  .brand { font-size: 1.375rem; font-weight: 600; letter-spacing: -.01em; }
+  .navm__close { display: grid; place-items: center; min-width: 44px; min-height: 44px; font-size: 1.5rem; color: rgba(255,255,255,.8); }
+  .navm__close:hover { color: #fff; }
+  .navm__nav { flex: 1; display: flex; flex-direction: column; justify-content: center; }
+  .navm__nav ul { display: flex; flex-direction: column; gap: .25rem; }
+  .navm__item {
+    display: flex; align-items: baseline; gap: 1rem; width: 100%; padding-block: .5rem; text-align: left;
+    font-size: 2.25rem; font-weight: 600; letter-spacing: -.02em;
+    transform: translateY(1rem); opacity: 0;
+    transition: all .5s ease-out var(--d, 0ms);
+  }
+  @media (min-width: 640px) { .navm__item { font-size: 3.75rem; } }
+  .navm.open .navm__item { transform: none; opacity: 1; }
+  .navm__item small { font-size: 1rem; font-weight: 400; color: rgba(255,255,255,.3); transition: color .3s; }
+  .navm__item span { color: rgba(255,255,255,.7); transition: color .3s; }
+  .navm__item:hover small { color: var(--accent-from); }
+  .navm__item:hover span { color: #fff; }
+  .navm__bot {
+    display: flex; flex-direction: column; gap: .75rem; border-top: 1px solid rgba(255,255,255,.1);
+    padding-block: 1.5rem; font-size: .75rem; text-transform: uppercase; letter-spacing: .025em;
+    color: rgba(255,255,255,.45);
+  }
+  .navm__bot a { color: rgba(255,255,255,.7); }
+  .navm__bot a:hover { color: #fff; text-decoration: underline; }
+  @media (min-width: 640px) { .navm__bot { flex-direction: row; justify-content: space-between; align-items: center; } }
+</style>

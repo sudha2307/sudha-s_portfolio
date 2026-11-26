@@ -1,0 +1,88 @@
+---
+/** The opening curtain: the doors' colours stack up as the page really loads, then slide apart (scripts/loader.ts). */
+import { doors, site } from '../data/site';
+const pills = [
+  { label: site.name, c: '#1F1C1C', t: '#E8E4E0' },
+  ...doors.map((d) => ({ label: d.title, c: d.color, t: '#F3EEEC' })),
+  { label: "Let's build something", c: '#C4B0B0', t: '#1A1818' },
+];
+---
+<div class="loader" id="loader" aria-hidden="true" style={`--n:${pills.length}`}>
+  <!-- if the script never runs, the page must still open -->
+  <noscript><style>#loader{display:none}</style></noscript>
+  <!-- last resort, independent of the site's script: even if that never loads, the curtain lifts -->
+  <script is:inline>
+    setTimeout(function () {
+      var l = document.getElementById('loader');
+      if (l) { l.remove(); document.body.classList.add('ready'); document.documentElement.classList.remove('lenis-stopped'); }
+    }, 10000);
+  </script>
+  <div class="ld__bg"></div>
+  <div class="ld__stack">
+    {pills.map((p, k) => (
+      <div class="ld__pill" style={`--k:${k};--c:${p.c};--t:${p.t};--dir:${k % 2 ? -1 : 1}`}><span>{p.label}</span></div>
+    ))}
+  </div>
+  <div class="ld__hud">
+    <div class="ld__top"><span><b>{site.name}</b> · Portfolio</span><span>Mobile · Web · UI/UX</span></div>
+    <div class="ld__bot">
+      <p class="ld__num"><small>Opening up the work</small><span id="ldCount">000</span></p>
+      <div class="ld__bar"><i></i></div>
+    </div>
+  </div>
+</div>
+
+<style>
+  .loader { position: fixed; inset: 0; z-index: 120; overflow: hidden; color: #E8E4E0; --p: 0; font-family: var(--font); }
+  .ld__bg {
+    position: absolute; inset: 0; transition: transform .85s cubic-bezier(.76,0,.24,1);
+    background:
+      radial-gradient(38% 55% at 0% 72%, rgba(122,134,112,.26), transparent 70%),
+      radial-gradient(40% 58% at 100% 70%, rgba(196,176,176,.16), transparent 72%),
+      radial-gradient(70% 60% at 50% 0%, rgba(34,48,74,.4), transparent 70%),
+      #0D0C0C;
+  }
+  .loader.out .ld__bg { transform: translateY(-100%); }
+
+  /* the stack: each pill lands a little lower, overlapping the one above */
+  .ld__stack {
+    --w: min(76vw, 26rem); --h: calc(var(--w) * .27); --step: calc(var(--h) * .6);
+    position: absolute; left: 50%; top: 47%; width: var(--w); height: calc(var(--h) + (var(--n) - 1) * var(--step)); translate: -50% -50%;
+  }
+  @media (max-width: 639.98px) { .ld__stack { --w: min(78vw, 20rem); } }
+  .ld__pill {
+    position: absolute; left: 0; top: calc(var(--k) * var(--step)); width: 100%; height: var(--h); border-radius: 999px; z-index: var(--k);
+    display: flex; align-items: flex-start; padding: calc(var(--h) * .2) 0 0 calc(var(--w) * .16);
+    font-size: max(11px, calc(var(--w) * .036)); font-weight: 500; letter-spacing: .02em; color: var(--t);
+    background: linear-gradient(180deg, color-mix(in srgb, var(--c) 88%, #fff) 0%, var(--c) 22%, var(--c) 70%, color-mix(in srgb, var(--c) 82%, #000) 100%);
+    box-shadow: inset 0 1px 0 rgba(255,255,255,.14), 0 -1px 0 rgba(0,0,0,.25), 0 calc(var(--h) * -.18) calc(var(--h) * .35) calc(var(--h) * -.12) rgba(0,0,0,.55);
+    opacity: 0; transform: translateY(-1.6rem) scale(.96); transition: opacity .45s ease, transform .75s var(--e-soft);
+  }
+  .ld__pill:global(.on) { opacity: 1; transform: none; }
+  .ld__pill span { opacity: .82; }
+  /* opening: the pills fly apart, alternately left and right, and the curtain lifts */
+  .loader.out .ld__pill {
+    transition: transform .8s cubic-bezier(.7,0,.25,1) calc(var(--k) * 45ms), opacity .5s ease calc(.25s + var(--k) * 45ms);
+    opacity: 0; transform: translateX(calc(var(--dir) * 115vw)) rotate(calc(var(--dir) * 4deg));
+  }
+
+  .ld__hud { position: absolute; inset: 0; pointer-events: none; display: flex; flex-direction: column; justify-content: space-between; padding: clamp(1.25rem, 4vw, 3rem); transition: opacity .35s ease; }
+  .loader.out .ld__hud { opacity: 0; }
+  .ld__top { display: flex; justify-content: space-between; align-items: center; font-size: .8125rem; font-weight: 500; color: rgba(232,228,224,.7); }
+  .ld__top b { font-weight: 600; color: #E8E4E0; }
+  .ld__bot { display: flex; justify-content: space-between; align-items: flex-end; gap: 1.5rem; }
+  .ld__num { font-size: clamp(3.5rem, 9vw, 7.5rem); font-weight: 700; line-height: .85; letter-spacing: -.05em; font-variant-numeric: tabular-nums; color: #E8E4E0; }
+  .ld__num small {
+    display: block; margin-bottom: .9rem; font-family: var(--mono); font-size: .6875rem; font-weight: 600;
+    letter-spacing: .16em; text-transform: uppercase; color: rgba(232,228,224,.62);
+  }
+  .ld__bar { width: min(30vw, 14rem); height: 2px; border-radius: 2px; background: rgba(232,228,224,.14); overflow: hidden; margin-bottom: .5rem; }
+  .ld__bar i { display: block; height: 100%; background: linear-gradient(90deg, #22304a, #7a8670, #D6B26E); transform-origin: 0 50%; transform: scaleX(var(--p)); }
+  @media (max-width: 639.98px) { .ld__top span:last-child { display: none; } .ld__bar { width: 34vw; } }
+  @media (prefers-reduced-motion: reduce) {
+    .ld__pill { transform: none; transition: opacity .3s ease; }
+    .loader.out .ld__pill { transform: none; }
+    .ld__bg { transition: opacity .4s ease; }
+    .loader.out .ld__bg { transform: none; opacity: 0; }
+  }
+</style>

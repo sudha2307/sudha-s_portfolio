@@ -67,6 +67,32 @@ export function initRoomCards() {
       if (shot) paint(shot);
     }));
   });
+  /* "Read more": shown only when this screen cuts the card's words short (clamped lines, a hidden paragraph,
+     tags or stack). Open, the card lets go of its pinned spot and grows to show everything. */
+  const mores = cards.flatMap((c) => {
+    const btn = c.querySelector<HTMLButtonElement>('.more');
+    return btn ? [{ c, btn, label: btn.querySelector('span')! }] : [];
+  });
+  const cut = (c: HTMLElement) => {
+    const parts = [...c.querySelectorAll<HTMLElement>('.desc p, .card__info > .tags, .card__info > .stk')];
+    return parts.some((el) => getComputedStyle(el).display === 'none' || el.scrollHeight > el.clientHeight + 1);
+  };
+  const checkMore = () => mores.forEach((m) => { if (!m.c.classList.contains('open')) m.btn.hidden = !cut(m.c); });
+  mores.forEach((m) => m.btn.addEventListener('click', () => {
+    const open = m.c.classList.toggle('open');
+    m.btn.setAttribute('aria-expanded', String(open));
+    m.label.textContent = open ? 'Show less' : 'Read more';
+    if (!open) {
+      // closing: bring the card back to where it pins, so you're not left looking at the card below
+      const r = m.c.getBoundingClientRect(), pinAt = parseFloat(getComputedStyle(m.c).top) || 0;
+      if (r.top < pinAt - 1) scrollBy(0, r.top - pinAt);
+    }
+    dispatchEvent(new Event('resize'));
+  }));
+  checkMore();
+  addEventListener('resize', () => requestAnimationFrame(checkMore));
+  document.fonts?.ready.then(checkMore);
+
   function paint(s: Shot) {
     if (!s.hold) return;
     const pinAt = parseFloat(getComputedStyle(s.c).top) || 0;

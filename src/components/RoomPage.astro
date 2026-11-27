@@ -8,7 +8,7 @@ import Base from '../layouts/Base.astro';
 import Phone from './Phone.astro';
 import Monitor from './Monitor.astro';
 import StoreCards from './StoreCards.astro';
-import { doors, projects } from '../data/site';
+import { doors, projects, site } from '../data/site';
 
 interface Props { slug: string }
 const { slug } = Astro.props;
@@ -60,9 +60,14 @@ const initials = (t: string) => t.split(/\s+/).filter((w) => /^[A-Za-z]/.test(w)
               )}
               <h2 id={`p${i}`}>{p.title}</h2>
               <p class="sub">{p.sub}</p>
-              <div class="desc">{p.desc.split('\n\n').map((para) => (
+              <div class="desc" id={`d${i}`}>{p.desc.split('\n\n').map((para) => (
                 <p>{rich(para).map((r) => r.href ? <a href={r.href} target="_blank" rel="noopener noreferrer">{r.text}</a> : r.text)}</p>
               ))}</div>
+              {/* shown only when the screen cuts the words short (scripts/roomCards.ts) */}
+              <button type="button" class="more" aria-expanded="false" aria-controls={`d${i}`} hidden>
+                <span>Read more</span>
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+              </button>
               <ul class="tags">{p.tags.map((t) => <li>{t}</li>)}</ul>
               {p.stack?.length && (
                 <div class="stk">
@@ -97,12 +102,12 @@ const initials = (t: string) => t.split(/\s+/).filter((w) => /^[A-Za-z]/.test(w)
     <section class="outro" data-outro>
       <p>Have something like this in mind?</p>
       <div class="outro__cta">
-        <button class="pill pill--dark pill--arrow" data-contact>
+        <a class="pill pill--dark pill--arrow" href={site.phoneHref} aria-label={`Contact me: call ${site.phone}`}>
           <span class="pill__in" data-h="s 1 1.04" data-hs="320 18" data-ht=".pill">
-            Let's build it
-            <span class="pill__badge"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
+            Contact me
+            <span class="pill__badge"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.8 19.8 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.12 4.18 2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.13.96.36 1.9.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.91.34 1.85.57 2.81.7A2 2 0 0 1 22 16.92z"/></svg></span>
           </span>
-        </button>
+        </a>
         <a class="pill pill--outline" href="/#works" data-back>
           <span class="pill__in" data-h="s 1 1.04" data-hs="320 18" data-ht=".pill">Back to the doors</span>
         </a>

@@ -47,7 +47,7 @@ const year = new Date().getFullYear();
       </div>
 
       <div class="sf__bot">
-        <span>© <span data-year>{year}</span> {site.name}. Designed and built by Sudhakar.</span>
+        <span>© <span data-year>{year}</span> Designed and built by Sudhakar M.</span>
         <button data-top>Back to top ↑</button>
       </div>
     </div>
@@ -103,9 +103,11 @@ const year = new Date().getFullYear();
     margin-top: 5rem; padding-top: 2.5rem; border-top: 1px solid rgba(var(--sf-rgb), .12);
   }
   .sf__cols > div:first-child { grid-column: 1 / -1; }
+  .sf__cols > div:last-child { grid-column: 1 / -1; } /* phones: the contact column gets the full width, so the e-mail fits */
+  .sf__cols a[href^="mailto:"] { max-width: 100%; overflow-wrap: anywhere; }
   @media (min-width: 768px) {
     .sf__cols { grid-template-columns: 2fr 1fr 1.2fr; }
-    .sf__cols > div:first-child { grid-column: auto; }
+    .sf__cols > div:first-child, .sf__cols > div:last-child { grid-column: auto; }
   }
   .sf__cols h3 {
     margin-bottom: 1rem; font-size: .75rem; font-weight: 600; letter-spacing: .1em;

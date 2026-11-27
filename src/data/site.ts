@@ -19,7 +19,7 @@ export const site = {
   phone: '+91 91592 13595',
   phoneHref: 'tel:+919159213595',
   /** TODO(content): date of birth as 'YYYY-MM-DD'; the ability card works out the age from it (shows "—" until set) */
-  birthDate: '',
+  birthDate: '2004-12-03',
   /** shown on the ability card */
   experience: '1.5 yrs',
   /** the résumé PDF in public/ (the navbar, the footer and the ability card download it) */
@@ -244,16 +244,27 @@ export const projects: Record<string, Project[]> = {
   'web-developer': [
     {
       title: 'Varudhini Constructions',
-      meta: 'Website · Construction',
-      sub: 'A builder’s portfolio that wins trust',
-      desc: 'A responsive company website presenting completed and ongoing projects, services and enquiries, designed so prospective buyers can browse work and get in touch in a few taps.',
-      tags: ['Responsive', 'Project gallery', 'Lead enquiries'],
-      note: 'Placeholder — screenshots coming soon',
-      link: '#', // TODO(content)
+      meta: 'Constructions Website · Developed under Fueldigi Marketing Pvt Ltd',
+      sub: 'An interactive construction website with 3D architecture',
+      desc:
+        'Developed a modern, visually engaging website for Varudhini Constructions, showcasing residential and commercial construction projects through an immersive digital experience. Designed an attractive, user-friendly interface with interactive 3D architectural structures, smooth scrolling animations and dynamic visual elements that highlight the company’s construction services, projects and expertise.\n\n' +
+        'Implemented advanced animations and interactive experiences with Next.js, Three.js, GSAP and Framer Motion: smooth transitions, scroll-triggered animations and immersive 3D building visualisations. Focused on responsive design, performance optimisation and intuitive navigation, delivering a premium web experience that showcases construction projects and strengthens the client’s digital presence.',
+      tags: ['GSAP', 'Framer Motion', '3D visualisation', 'Scroll animations', 'Interactive UI'],
+      stack: ['Next.js', 'React.js', 'JavaScript', 'Three.js'],
+      note: '',
+      media: {
+        pages: [
+          { src: '/work/varudhini/home.webp', name: 'Home' },
+          { src: '/work/varudhini/about.webp', name: 'About' },
+          { src: '/work/varudhini/commercial.webp', name: 'Commercial construction' },
+          { src: '/work/varudhini/projects.webp', name: 'Projects' },
+        ],
+      },
+      link: '#', // TODO(content): the live site's address
     },
     {
       title: 'CMS Business Finance',
-      meta: 'Website · Finance',
+      meta: 'Finance Website · Developed under Fueldigi Marketing Pvt Ltd',
       sub: 'A finance website built to win enquiries',
       desc:
         'Developed a complete, responsive and user-friendly financial services website for CMS Business Finance, showcasing their business loans, cheque-based finance, private finance, machinery loans and other financial solutions. Designed structured service pages, business information, enquiry forms and lead-generation workflows to help potential customers explore services and connect with the finance team.\n\n' +
@@ -272,7 +283,7 @@ export const projects: Record<string, Project[]> = {
     },
     {
       title: 'River Salon & Day Spa',
-      meta: 'Website · Wellness',
+      meta: 'Wellness Website · Developed under Fueldigi Marketing Pvt Ltd',
       sub: 'A spa website with online booking and payments',
       desc:
         'Developed a responsive, user-friendly website for River Salon & Day Spa, featuring spa services, treatment packages, branch locations, galleries and appointment booking. Designed with a focus on intuitive navigation, mobile responsiveness and SEO: keyword-focused content, on-page SEO and SEO auditing to improve search visibility.\n\n' +
